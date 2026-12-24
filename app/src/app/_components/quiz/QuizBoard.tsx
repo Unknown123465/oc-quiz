@@ -1,0 +1,73 @@
+"use client";
+
+import {useState} from "react";
+import styles from "./QuizBoard.module.css";
+import AnswerForm from "./AnswerForm";
+import CandidateList from "./CandidateList";
+import HintDialog from "./HintDialog";
+import LastQuestion from "./LastQuestion";
+import QuestionForm from "./QuestionForm";
+import QuestionListDialog from "./QuestionListDialog";
+import type {QuestionRecord, QuizHint} from "./types";
+import {ActionButton} from "@/components/ui/button";
+
+type QuizDialogType = "questions" | "hint";
+
+interface QuizBoardProps {
+	remainingQuestion: number;
+	questions: QuestionRecord[];
+	hint: QuizHint;
+	/** 랜덤에서만 넘긴다. 없으면 이름을 직접 입력하는 화면이 나온다. */
+	candidates?: readonly string[];
+}
+
+export default function QuizBoard({remainingQuestion, questions, hint, candidates}: QuizBoardProps) {
+	const [isAnswering, setIsAnswering] = useState<boolean>(false);
+	const [openDialog, setOpenDialog] = useState<QuizDialogType | null>(null);
+
+	const lastQuestion: QuestionRecord | undefined = questions.at(-1);
+
+	const showAnswer = () => setIsAnswering(true);
+	const showQuestion = () => setIsAnswering(false);
+
+	/* 앞서 닫힌 모달의 close 이벤트가 늦게 와도 그 사이에 연 다른 모달은 닫지 않는다. */
+	const closeDialog = (type: QuizDialogType) => setOpenDialog((prev) => (prev === type ? null : prev));
+
+	let form = <QuestionForm onAnswerClick={showAnswer} />;
+
+	if (isAnswering && candidates !== undefined) {
+		form = <CandidateList candidates={candidates} onBack={showQuestion} />;
+	} else if (isAnswering) {
+		form = <AnswerForm onBack={showQuestion} />;
+	}
+
+	return (
+		<main className={styles.main}>
+			<div className={styles.title}>
+				<h1>스무고개 시작!</h1>
+
+				<p>{isAnswering ? "캐릭터의 이름은?!" : `${remainingQuestion}번 질문할 수 있어요`}</p>
+			</div>
+
+			<div className={styles.board}>
+				<div className={styles.form_area}>{form}</div>
+
+				<div className={styles.side}>
+					<ActionButton ariaHasPopup="dialog" onClick={() => setOpenDialog("questions")}>
+						질문 기록
+					</ActionButton>
+
+					<ActionButton ariaHasPopup="dialog" onClick={() => setOpenDialog("hint")}>
+						힌트
+					</ActionButton>
+				</div>
+
+				{!isAnswering && lastQuestion !== undefined ? <LastQuestion record={lastQuestion} /> : null}
+			</div>
+
+			<QuestionListDialog questions={questions} open={openDialog === "questions"} onClose={() => closeDialog("questions")} />
+
+			<HintDialog hint={hint} open={openDialog === "hint"} onClose={() => closeDialog("hint")} />
+		</main>
+	);
+}

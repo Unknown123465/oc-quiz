@@ -1,0 +1,24 @@
+.form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	column-gap: 8px;
+
+	& .submit_button {
+		width: 72px;
+		flex: 0 0 auto;
+	}
+
+	& .error_message {
+		flex: 0 0 100%;
+		margin: 0;
+		color: var(--error-text);
+		font-size: 13px;
+		font-weight: 600;
+		word-break: keep-all;
+
+		&:not(:empty) {
+			margin-top: 8px;
+		}
+	}
+}

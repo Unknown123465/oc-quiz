@@ -1,0 +1,77 @@
+.main {
+	width: calc(100% - 40px);
+	max-width: 560px;
+	margin: 0 auto;
+
+	& h1 {
+		margin: 0;
+		color: var(--title-text);
+		font-size: clamp(26px, 4vw, 38px);
+		font-weight: 900;
+		line-height: 1.3;
+		letter-spacing: -0.06em;
+		text-align: center;
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+	}
+
+	& .image {
+		width: 100%;
+		max-width: 400px;
+		margin: 32px auto 0;
+		aspect-ratio: 1;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		position: relative;
+		color: var(--muted);
+		font-size: 96px;
+		line-height: 0;
+		background-color: var(--card-dark-2);
+		border: 1px solid var(--card-dark-line);
+		border-radius: var(--radius-4);
+		box-shadow: var(--shadow-2);
+		overflow: hidden;
+
+		& img {
+			object-fit: contain;
+		}
+	}
+
+	& .buttons {
+		margin-top: 32px;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 12px;
+
+		& .button {
+			min-height: 56px;
+			padding: 8px 12px;
+			text-align: center;
+			overflow-wrap: anywhere;
+		}
+	}
+}
+
+@media (width >= 768px) {
+	.main {
+		padding: 60px 0 80px;
+	}
+}
+
+@media (width < 768px) {
+	.main {
+		width: calc(100% - 28px);
+		padding: 36px 0 60px;
+
+		& .image {
+			max-width: 320px;
+			margin-top: 24px;
+		}
+
+		& .buttons {
+			margin-top: 24px;
+			gap: 10px;
+		}
+	}
+}

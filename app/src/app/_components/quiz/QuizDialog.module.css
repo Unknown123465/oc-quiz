@@ -1,0 +1,78 @@
+.dialog {
+	width: calc(100vw - 32px);
+	max-width: 560px;
+	height: calc(100dvh - 40px);
+	max-height: 680px;
+	margin: auto;
+	padding: 0;
+	color: var(--title-text);
+	background-color: var(--card-back);
+	border: 1px solid var(--card-dark-line);
+	border-radius: var(--radius-3);
+	box-shadow: var(--shadow-2);
+	overflow: hidden;
+
+	/* 닫혀 있을 때도 보이지 않게 display는 열렸을 때만 정한다. */
+	&[open] {
+		display: flex;
+		flex-direction: column;
+	}
+
+	&::backdrop {
+		background-color: rgba(13, 12, 34, 0.55);
+	}
+
+	& .head {
+		flex: 0 0 auto;
+		padding: 20px 24px;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 18px;
+		border-bottom: 1px solid var(--card-dark-line);
+
+		& h2 {
+			margin: 0;
+			font-size: 20px;
+			letter-spacing: -0.03em;
+		}
+
+		& .close {
+			width: 36px;
+			height: 36px;
+			flex: 0 0 auto;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			color: var(--muted);
+			font-size: 15px;
+			background-color: var(--card-dark-2);
+			border: 0;
+			border-radius: var(--radius-1);
+			cursor: pointer;
+
+			&:hover {
+				color: var(--title-text);
+			}
+		}
+	}
+
+	& .body {
+		flex: 1 1 auto;
+		padding: 24px;
+		overflow-y: auto;
+	}
+}
+
+@media (width < 768px) {
+	.dialog {
+		width: calc(100vw - 16px);
+		max-width: none;
+		height: calc(100dvh - 16px);
+
+		& .head,
+		& .body {
+			padding: 18px;
+		}
+	}
+}
