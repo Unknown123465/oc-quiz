@@ -1,0 +1,57 @@
+.questions {
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 28px;
+	list-style: none;
+
+	& li {
+		display: grid;
+		gap: 16px;
+	}
+
+	& .me,
+	& .answer {
+		display: grid;
+		gap: 6px;
+
+		& span {
+			color: var(--muted);
+			font-size: 13px;
+			font-weight: 700;
+		}
+
+		& p {
+			max-width: 85%;
+			margin: 0;
+			padding: 12px 15px;
+			font-size: 15px;
+			line-height: 1.5;
+			overflow-wrap: anywhere;
+			border-radius: var(--radius-2);
+		}
+	}
+
+	& .me {
+		justify-items: end;
+
+		& p {
+			background-color: var(--personal-bright);
+		}
+	}
+
+	& .answer {
+		justify-items: start;
+
+		& p {
+			background-color: var(--card-dark-2);
+		}
+	}
+}
+
+.empty {
+	margin: 40px 0;
+	color: var(--muted);
+	font-size: 15px;
+	text-align: center;
+}

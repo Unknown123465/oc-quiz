@@ -1,0 +1,28 @@
+.setting {
+	padding: 24px;
+	background-color: var(--card-back);
+	border: 1px solid var(--card-dark-line);
+	border-radius: var(--radius-3);
+	box-shadow: var(--shadow-1);
+
+	& h2 {
+		margin: 0;
+		color: var(--title-text);
+		font-size: 20px;
+		font-weight: 800;
+	}
+
+	& ul {
+		margin: 18px 0 0;
+		padding: 0;
+		display: grid;
+		gap: 14px;
+		list-style: none;
+	}
+}
+
+@media (width < 768px) {
+	.setting {
+		padding: 18px;
+	}
+}

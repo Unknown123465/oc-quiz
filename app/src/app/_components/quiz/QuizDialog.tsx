@@ -1,0 +1,50 @@
+"use client";
+
+import {type MouseEvent, type ReactNode, useEffect, useId, useRef} from "react";
+import styles from "./QuizDialog.module.css";
+import {useScrollLock} from "@/hooks/useScrollLock";
+
+interface QuizDialogProps {
+	title: string;
+	children: ReactNode;
+	open: boolean;
+	onClose: () => void;
+}
+
+/* 질문 기록과 힌트가 함께 쓰는 모달 틀 */
+export default function QuizDialog({title, children, open, onClose}: QuizDialogProps) {
+	const dialogRef = useRef<HTMLDialogElement>(null);
+
+	const titleId = useId();
+
+	useScrollLock(open);
+
+	useEffect(() => {
+		if (open) {
+			dialogRef.current?.showModal();
+		} else {
+			dialogRef.current?.close();
+		}
+	}, [open]);
+
+	/* 안쪽 내용이 아니라 dialog 자신이 눌렸으면 바깥 배경을 누른 것이다. */
+	const backdropClick = (e: MouseEvent<HTMLDialogElement>) => {
+		if (e.target === e.currentTarget) {
+			onClose();
+		}
+	};
+
+	return (
+		<dialog className={styles.dialog} aria-labelledby={titleId} ref={dialogRef} onClose={onClose} onClick={backdropClick}>
+			<div className={styles.head}>
+				<h2 id={titleId}>{title}</h2>
+
+				<button type="button" className={styles.close} aria-label={`${title} 닫기`} onClick={onClose}>
+					<i className="bi bi-x-lg" aria-hidden="true"></i>
+				</button>
+			</div>
+
+			<div className={styles.body}>{children}</div>
+		</dialog>
+	);
+}

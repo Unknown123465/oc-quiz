@@ -1,0 +1,100 @@
+.main {
+	width: calc(100% - 40px);
+	max-width: 1000px;
+	margin: 0 auto;
+
+	& .title {
+		text-align: center;
+		word-break: keep-all;
+
+		& h1 {
+			margin: 0;
+			color: var(--title-text);
+			font-size: clamp(36px, 5vw, 56px);
+			font-weight: 900;
+			line-height: 1.15;
+			letter-spacing: -0.07em;
+		}
+
+		& p {
+			margin: 16px 0 0;
+			color: var(--muted);
+			font-size: 18px;
+			font-weight: 700;
+		}
+	}
+
+	& .board {
+		margin-top: 36px;
+		display: grid;
+
+		& .form_area {
+			min-width: 0;
+		}
+
+		& .side {
+			display: grid;
+			gap: 10px;
+		}
+	}
+}
+
+/* 양옆 칸의 폭을 같게 두어 입력 칸이 제목과 같은 가운데에 온다. */
+@media (width >= 876px) {
+	.main {
+		padding: 60px 0 80px;
+
+		& .board {
+			grid-template-columns: 130px minmax(0, 640px) 130px;
+			justify-content: center;
+			gap: 32px 20px;
+
+			& > * {
+				grid-column: 2;
+			}
+
+			& .side {
+				grid-column: 3;
+				grid-row: 1;
+				align-content: start;
+			}
+		}
+	}
+}
+
+@media (width < 876px) {
+	.main {
+		max-width: 640px;
+
+		& .board {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 24px;
+
+			& .side {
+				grid-template-columns: 1fr 1fr;
+			}
+		}
+	}
+}
+
+@media (768px <= width < 876px) {
+	.main {
+		padding: 54px 0 70px;
+	}
+}
+
+@media (width < 768px) {
+	.main {
+		width: calc(100% - 28px);
+		padding: 36px 0 60px;
+
+		& .title p {
+			margin-top: 12px;
+			font-size: 16px;
+		}
+
+		& .board {
+			margin-top: 28px;
+		}
+	}
+}
