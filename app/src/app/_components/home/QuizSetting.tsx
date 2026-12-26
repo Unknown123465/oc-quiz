@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect} from "react";
+import {useLayoutEffect} from "react";
 import {useForm} from "react-hook-form";
 import styles from "./QuizSetting.module.css";
 import CountStepper from "./CountStepper";
@@ -24,17 +24,25 @@ const DEFAULT_SETTING: QuizSettingValues = {
    브라우저가 저장소를 막아 두면 localStorage를 읽기만 해도 오류가 난다. */
 function loadSetting(): QuizSettingValues {
 	try {
-		const check = quizSettingForm.safeParse(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null"));
+		const originSetting = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
 
-		return check.success ? check.data : DEFAULT_SETTING;
+		const check = quizSettingForm.safeParse(originSetting);
+
+		if (check.success) {
+			return check.data;
+		} else {
+			localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SETTING));
+
+			return DEFAULT_SETTING;
+		}
 	} catch {
 		return DEFAULT_SETTING;
 	}
 }
 
 /* 입력 중이라 비어 있거나 범위를 벗어난 값은 저장하지 않는다. */
-function saveSetting(values: QuizSettingValues) {
-	const check = quizSettingForm.safeParse(values);
+function saveSetting(value: QuizSettingValues) {
+	const check = quizSettingForm.safeParse(value);
 
 	if (!check.success) {
 		return;
@@ -53,7 +61,7 @@ export default function QuizSetting() {
 	});
 
 	/* 서버에서는 localStorage를 읽을 수 없어 화면이 뜬 뒤에 저장된 값을 넣는다. */
-	useEffect(() => {
+	useLayoutEffect(() => {
 		reset(loadSetting());
 
 		return subscribe({
