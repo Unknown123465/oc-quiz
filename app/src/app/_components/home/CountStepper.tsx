@@ -1,7 +1,7 @@
 import {type KeyboardEvent, useId, type ChangeEvent} from "react";
 import {useController, type Control} from "react-hook-form";
 import styles from "./CountStepper.module.css";
-import type {QuizSettingValues} from "./QuizSetting";
+import type {QuizSettingValues} from "./QuizSettingProvider";
 import {ActionButton} from "@/components/ui/button";
 
 interface CountStepperProps {

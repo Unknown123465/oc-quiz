@@ -6,17 +6,6 @@
 	flex-direction: column;
 	justify-content: center;
 
-	& h1 {
-		margin: 0;
-		color: var(--title-text);
-		font-size: clamp(42px, 6.1vw, 64px);
-		font-weight: 900;
-		line-height: 1.15;
-		letter-spacing: -0.07em;
-		text-align: center;
-		word-break: keep-all;
-	}
-
 	& .start {
 		display: grid;
 		gap: 24px;
@@ -30,7 +19,7 @@
 
 @media (width >= 768px) {
 	.main {
-		padding: 70px 0;
+		padding: 84px 0;
 
 		& .start {
 			margin-top: 56px;
@@ -41,7 +30,7 @@
 @media (width < 768px) {
 	.main {
 		width: calc(100% - 28px);
-		padding: 44px 0;
+		padding: 58px 0;
 
 		& .start {
 			margin-top: 36px;

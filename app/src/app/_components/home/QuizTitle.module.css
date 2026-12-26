@@ -1,0 +1,51 @@
+.title {
+	margin: 0;
+	position: relative;
+	color: var(--title-text);
+	font-size: clamp(42px, 6.1vw, 64px);
+	font-weight: 900;
+	line-height: 1.15;
+	letter-spacing: -0.07em;
+	text-align: center;
+	word-break: keep-all;
+
+	/* 글자가 생기거나 사라져도 아래의 설정 버튼이 밀리지 않도록 제목 위에 띄운다. */
+	& .count {
+		width: 100%;
+		position: absolute;
+		left: 0;
+		bottom: 100%;
+		transition: opacity 0.3s ease;
+
+		@starting-style {
+			opacity: 0;
+		}
+	}
+
+	& .original {
+		position: relative;
+		transition: color 0.3s ease;
+
+		/* 취소선. 평소에는 폭을 0으로 줄여 두고, 취소될 때 왼쪽부터 긋는다. */
+		&::after {
+			height: 0.1em;
+			position: absolute;
+			top: 50%;
+			left: -0.04em;
+			right: -0.04em;
+			background-color: var(--personal);
+			transform: translateY(-50%) scaleX(0);
+			transform-origin: left;
+			transition: transform 0.3s ease;
+			content: "";
+		}
+
+		&.canceled {
+			color: var(--personal-text-light);
+
+			&::after {
+				transform: translateY(-50%) scaleX(1);
+			}
+		}
+	}
+}
