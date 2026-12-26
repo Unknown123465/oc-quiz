@@ -1,4 +1,4 @@
-import {useId, type ChangeEvent} from "react";
+import {type KeyboardEvent, useId, type ChangeEvent} from "react";
 import {useController, type Control} from "react-hook-form";
 import styles from "./CountStepper.module.css";
 import type {QuizSettingValues} from "./QuizSetting";
@@ -25,14 +25,28 @@ export default function CountStepper({name, control, label, description, min, ma
 
 	/* 범위를 벗어난 값은 가장 가까운 최솟값이나 최댓값으로 맞춘다. */
 	const changeCount = (value: number) => {
-		field.onChange(Math.min(Math.max(value, min), max));
+		let result: number = Math.trunc(value);
+		result = Math.max(result, min);
+		result = Math.min(result, max);
+
+		field.onChange(result);
 	};
 
 	/* 25를 입력하려면 2를 먼저 거치므로, 입력하는 동안에는 범위를 맞추지 않는다. */
 	const inputChange = (e: ChangeEvent<HTMLInputElement>) => {
-		const digits: string = e.target.value.replace(/\D/g, "");
+		const digits: string = e.target.value.replaceAll(/\D/g, "");
 
-		field.onChange(digits === "" ? null : Number(digits));
+		field.onChange(digits === "" ? null : parseInt(digits, 10));
+	};
+
+	const inputKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+		const {key} = e;
+
+		if (key === "ArrowUp") {
+			changeCount(count + 1);
+		} else if (key === "ArrowDown") {
+			changeCount(count - 1);
+		}
 	};
 
 	const inputBlur = () => {
@@ -61,11 +75,11 @@ export default function CountStepper({name, control, label, description, min, ma
 					value={field.value ?? ""}
 					inputMode="numeric"
 					autoComplete="off"
-					maxLength={String(max).length}
+					maxLength={max.toString().length}
 					aria-describedby={descriptionId}
 					onChange={inputChange}
+					onKeyDown={inputKeyDown}
 					onBlur={inputBlur}
-					onFocus={(e) => e.target.select()}
 				/>
 
 				<ActionButton className={styles.arrow} disabled={count >= max} onClick={() => changeCount(count + 1)}>
