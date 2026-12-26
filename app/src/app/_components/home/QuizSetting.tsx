@@ -57,7 +57,10 @@ function saveSetting(value: QuizSettingValues) {
 
 export default function QuizSetting() {
 	const {control, reset, subscribe} = useForm<QuizSettingValues>({
-		defaultValues: DEFAULT_SETTING,
+		defaultValues: {
+			questionLimit: null,
+			answerLimit: null,
+		},
 	});
 
 	/* 서버에서는 localStorage를 읽을 수 없어 화면이 뜬 뒤에 저장된 값을 넣는다. */
