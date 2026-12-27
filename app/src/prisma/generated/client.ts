@@ -46,3 +46,13 @@ export { Prisma }
  * 
  */
 export type Character = Prisma.CharacterModel
+/**
+ * Model QuizGame
+ * 
+ */
+export type QuizGame = Prisma.QuizGameModel
+/**
+ * Model QuizAnalysis
+ * 
+ */
+export type QuizAnalysis = Prisma.QuizAnalysisModel

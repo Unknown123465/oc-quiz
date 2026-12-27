@@ -9,4 +9,6 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Character'
+export type * from './models/QuizGame'
+export type * from './models/QuizAnalysis'
 export type * from './commonInputTypes'
