@@ -9,11 +9,6 @@
 	& .start {
 		display: grid;
 		gap: 24px;
-
-		& .random_button {
-			min-height: 64px;
-			font-size: 20px;
-		}
 	}
 }
 

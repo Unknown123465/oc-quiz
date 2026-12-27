@@ -4,7 +4,7 @@ import CodeForm from "./_components/home/CodeForm";
 import QuizSetting from "./_components/home/QuizSetting";
 import QuizSettingProvider from "./_components/home/QuizSettingProvider";
 import QuizTitle from "./_components/home/QuizTitle";
-import {ActionButton} from "@/components/ui/button";
+import RandomStart from "./_components/home/RandomStart";
 
 export const metadata: Metadata = {
 	title: "OC Quiz",
@@ -18,9 +18,7 @@ export default function Page() {
 				<QuizTitle />
 
 				<div className={styles.start}>
-					<ActionButton styleType="attention" className={styles.random_button}>
-						랜덤 캐릭터로 시작!
-					</ActionButton>
+					<RandomStart />
 
 					<CodeForm />
 
