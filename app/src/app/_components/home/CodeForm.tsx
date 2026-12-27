@@ -1,12 +1,14 @@
 "use client";
 
 import {useId} from "react";
-import {useForm} from "react-hook-form";
+import {useForm, useFormContext} from "react-hook-form";
 import styles from "./CodeForm.module.css";
 import {SubmitButton} from "@/components/ui/button";
 import {TextInput} from "@/components/ui/input";
 import {startCodeSubmit} from "@/app/startCodeSubmit";
 import {unstable_rethrow} from "next/navigation";
+import {QuizSettingValues} from "./QuizSettingProvider";
+import {quizSettingForm} from "@/app/validator";
 
 interface CodeFormValues {
 	characterCode: string;
@@ -25,10 +27,22 @@ export default function CodeForm() {
 	} = useForm<CodeFormValues>({
 		defaultValues: {characterCode: ""},
 	});
+	const settingForm = useFormContext<QuizSettingValues>();
 
 	const codeSubmit = async (data: CodeFormValues) => {
 		try {
-			const result = await startCodeSubmit(data.characterCode);
+			const questionLimit = settingForm.getValues("questionLimit");
+			const answerLimit = settingForm.getValues("answerLimit");
+
+			const setting = {questionLimit, answerLimit};
+
+			const check = quizSettingForm.safeParse(setting);
+
+			if (!check.success) {
+				throw new Error(check.error.issues[0].message, {cause: true});
+			}
+
+			const result = await startCodeSubmit(data.characterCode, check.data);
 
 			if (!result.success) {
 				throw new Error(result.message, {cause: true});

@@ -6,13 +6,33 @@ export const INVALID_CHARACTER_CODE_MESSAGE = "유효한 캐릭터 코드가 아
 
 /* 게임 설정의 범위와 기본값. 화면과 서버 검증에서 같이 쓴다. */
 export const QUIZ_SETTING_RANGE = {
-	questionLimit: {min: 10, max: 30, initial: 20},
-	answerLimit: {min: 1, max: 10, initial: 1},
+	questionLimit: {
+		min: 10,
+		max: 30,
+		initial: 20,
+	},
+	answerLimit: {
+		min: 1,
+		max: 10,
+		initial: 1,
+	},
 } as const;
 
+const QUIZ_SETTING_INVALID_MESSAGE = {
+	questionLimit: `질문 횟수는 ${QUIZ_SETTING_RANGE.questionLimit.min}~${QUIZ_SETTING_RANGE.questionLimit.max}번 사이로 입력해 주세요.`,
+	answerLimit: `정답을 맞힐 수 있는 횟수는 ${QUIZ_SETTING_RANGE.answerLimit.min}~${QUIZ_SETTING_RANGE.answerLimit.max}번 사이로 입력해 주세요.`,
+	type: "요청이 잘못되었어요. 다시 시도해 주세요.",
+};
+
 export const quizSettingForm = z.object({
-	questionLimit: z.int().min(QUIZ_SETTING_RANGE.questionLimit.min).max(QUIZ_SETTING_RANGE.questionLimit.max),
-	answerLimit: z.int().min(QUIZ_SETTING_RANGE.answerLimit.min).max(QUIZ_SETTING_RANGE.answerLimit.max),
+	questionLimit: z
+		.int(QUIZ_SETTING_INVALID_MESSAGE.type)
+		.min(QUIZ_SETTING_RANGE.questionLimit.min, QUIZ_SETTING_INVALID_MESSAGE.questionLimit)
+		.max(QUIZ_SETTING_RANGE.questionLimit.max, QUIZ_SETTING_INVALID_MESSAGE.questionLimit),
+	answerLimit: z
+		.int(QUIZ_SETTING_INVALID_MESSAGE.type)
+		.min(QUIZ_SETTING_RANGE.answerLimit.min, QUIZ_SETTING_INVALID_MESSAGE.answerLimit)
+		.max(QUIZ_SETTING_RANGE.answerLimit.max, QUIZ_SETTING_INVALID_MESSAGE.answerLimit),
 });
 
 export const CHARACTER_NOT_FOUND = "해당되는 캐릭터가 없어요. 코드에 오타가 있는지 확인해 주세요.";

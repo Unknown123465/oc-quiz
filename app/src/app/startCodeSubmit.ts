@@ -1,10 +1,12 @@
 "use server";
 
 import {redirect} from "next/navigation";
-import {characterCodeForm, INVALID_CHARACTER_CODE_MESSAGE} from "./validator";
+import {CHARACTER_NOT_FOUND, characterCodeForm, INVALID_CHARACTER_CODE_MESSAGE, quizSettingForm} from "./validator";
 import db from "@/prisma/client";
 import {uuidToBin} from "@/prisma/uuid";
 import {PrismaClientKnownRequestError} from "@prisma/client/runtime/client";
+import {imageScanning} from "./imageScanning";
+import {v7 as uuidv7} from "uuid";
 
 interface StartCodeFailureResult {
 	success: false;
@@ -34,22 +36,34 @@ function getErrorMessage(err: unknown): string {
 	return "캐릭터를 불러오는데 실패했어요. 다시 시도해 주세요.";
 }
 
-export async function startCodeSubmit(code: unknown): Promise<StartCodeFailureResult> {
-	const check = characterCodeForm.safeParse(code);
+export async function startCodeSubmit(code: unknown, setting: unknown): Promise<StartCodeFailureResult> {
+	const codeCheck = characterCodeForm.safeParse(code);
 
-	if (!check.success) {
+	if (!codeCheck.success) {
 		return {
 			success: false,
 			message: INVALID_CHARACTER_CODE_MESSAGE,
 		};
 	}
 
-	const characterCode: string = check.data;
+	const settingCheck = quizSettingForm.safeParse(setting);
+
+	if (!settingCheck.success) {
+		return {
+			success: false,
+			message: settingCheck.error.issues[0].message,
+		};
+	}
+
+	const characterCode: string = codeCheck.data;
+	const {questionLimit, answerLimit} = settingCheck.data;
+
+	const codeBinary = uuidToBin(characterCode);
 
 	try {
 		const character = await db.character.findUnique({
 			where: {
-				charPublicLink: uuidToBin(characterCode),
+				charPublicLink: codeBinary,
 				charPublicMode: {
 					not: 2,
 				},
@@ -62,7 +76,7 @@ export async function startCodeSubmit(code: unknown): Promise<StartCodeFailureRe
 		if (character === null) {
 			return {
 				success: false,
-				message: "해당되는 캐릭터가 없어요. 코드에 오타가 있는지 확인해 주세요.",
+				message: CHARACTER_NOT_FOUND,
 			};
 		}
 	} catch (err) {
@@ -73,6 +87,22 @@ export async function startCodeSubmit(code: unknown): Promise<StartCodeFailureRe
 			message: getErrorMessage(err),
 		};
 	}
+
+	const scanningResult = await imageScanning(characterCode);
+
+	if (!scanningResult.success) {
+		return scanningResult;
+	}
+
+	await db.quizGame.create({
+		data: {
+			publicId: uuidToBin(uuidv7()),
+			mode: "code",
+			charPublicLink: codeBinary,
+			questionLimit,
+			answerLimit,
+		},
+	});
 
 	redirect(`/share/${characterCode}`, "push");
 }
