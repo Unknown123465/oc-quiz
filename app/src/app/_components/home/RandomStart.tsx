@@ -1,6 +1,6 @@
 "use client";
 
-import {useState, useTransition} from "react";
+import {useEffect, useState, useTransition} from "react";
 import {unstable_rethrow} from "next/navigation";
 import {useFormContext} from "react-hook-form";
 import styles from "./RandomStart.module.css";
@@ -12,9 +12,22 @@ import {ActionButton} from "@/components/ui/button";
 const REQUEST_FAILURE_MESSAGE = "퀴즈를 시작하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요." as const;
 
 export default function RandomStart() {
+	const [comma, setComma] = useState<number>(0);
 	const [isPending, startTransition] = useTransition();
 	const [errorMessage, setErrorMessage] = useState<string>("");
 	const {getValues} = useFormContext<QuizSettingValues>();
+
+	useEffect(() => {
+		if (isPending) {
+			const loop: number = window.setInterval(() => {
+				setComma((prev) => (prev < 3 ? prev + 1 : 0));
+			}, 200);
+
+			return () => {
+				window.clearInterval(loop);
+			};
+		}
+	}, [isPending]);
 
 	const randomStart = () => {
 		setErrorMessage("");
@@ -36,7 +49,7 @@ export default function RandomStart() {
 	return (
 		<div className={styles.random_start}>
 			<ActionButton styleType="attention" className={styles.random_button} disabled={isPending} onClick={randomStart}>
-				{isPending ? "캐릭터를 고르고 있어요..." : "랜덤 캐릭터로 시작!"}
+				{isPending ? `캐릭터를 고르고 있어요${".".repeat(comma)}` : "랜덤 캐릭터로 시작!"}
 			</ActionButton>
 
 			<p className={styles.error_message} role="alert">
