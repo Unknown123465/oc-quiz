@@ -14,3 +14,5 @@ export const quizSettingForm = z.object({
 	questionLimit: z.int().min(QUIZ_SETTING_RANGE.questionLimit.min).max(QUIZ_SETTING_RANGE.questionLimit.max),
 	answerLimit: z.int().min(QUIZ_SETTING_RANGE.answerLimit.min).max(QUIZ_SETTING_RANGE.answerLimit.max),
 });
+
+export const CHARACTER_NOT_FOUND = "해당되는 캐릭터가 없어요. 코드에 오타가 있는지 확인해 주세요.";
