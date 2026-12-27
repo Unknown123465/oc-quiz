@@ -1,6 +1,6 @@
 "use server";
 
-import {randomInt} from "node:crypto";
+import crypto from "crypto";
 import {redirect} from "next/navigation";
 import {v7 as uuidv7} from "uuid";
 import {createFakeNames} from "./createFakeNames";
@@ -31,10 +31,14 @@ const NO_CHARACTER_MESSAGE = "지금은 퀴즈를 시작할 수 있는 랜덤 �
 async function pickRandomCharacter(pickedLinks: Uint8Array<ArrayBuffer>[]): Promise<RandomCharacter | null> {
 	const where = {
 		charPublicMode: PUBLIC_MODE_PUBLIC,
-		charPublicLink: {notIn: pickedLinks},
-	};
+		charPublicLink: {
+			notIn: pickedLinks,
+		},
+	} as const;
 
-	const count: number = await db.character.count({where});
+	const count: number = await db.character.count({
+		where,
+	});
 
 	if (count === 0) {
 		return null;
@@ -46,8 +50,10 @@ async function pickRandomCharacter(pickedLinks: Uint8Array<ArrayBuffer>[]): Prom
 			charPublicLink: true,
 			charName: true,
 		},
-		orderBy: {charId: "asc"},
-		skip: randomInt(count),
+		orderBy: {
+			charId: "asc",
+		},
+		skip: crypto.randomInt(count),
 	});
 }
 
@@ -55,8 +61,8 @@ async function pickRandomCharacter(pickedLinks: Uint8Array<ArrayBuffer>[]): Prom
 function shuffle(names: string[]): string[] {
 	const result: string[] = [...names];
 
-	for (let index = result.length - 1; index > 0; index -= 1) {
-		const target: number = randomInt(index + 1);
+	for (let index = result.length - 1; index > 0; index--) {
+		const target: number = crypto.randomInt(index + 1);
 
 		[result[index], result[target]] = [result[target], result[index]];
 	}
@@ -114,8 +120,12 @@ export async function startRandomSubmit(setting: unknown): Promise<StartRandomFa
 
 			/* AI가 답하는 동안 공개 설정이 바뀌었을 수 있어 저장하기 직전에 다시 확인한다. */
 			const publicResult = await db.character.findUnique({
-				where: {charPublicLink},
-				select: {charPublicMode: true},
+				where: {
+					charPublicLink,
+				},
+				select: {
+					charPublicMode: true,
+				},
 			});
 
 			if (publicResult?.charPublicMode !== PUBLIC_MODE_PUBLIC) {
@@ -151,5 +161,5 @@ export async function startRandomSubmit(setting: unknown): Promise<StartRandomFa
 		};
 	}
 
-	redirect(`/random/${gameId.replaceAll("-", "")}`, "push");
+	redirect(`/random/${gameId}`, "push");
 }

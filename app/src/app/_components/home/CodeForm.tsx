@@ -27,16 +27,11 @@ export default function CodeForm() {
 	} = useForm<CodeFormValues>({
 		defaultValues: {characterCode: ""},
 	});
-	const settingForm = useFormContext<QuizSettingValues>();
+	const {getValues} = useFormContext<QuizSettingValues>();
 
 	const codeSubmit = async (data: CodeFormValues) => {
 		try {
-			const questionLimit = settingForm.getValues("questionLimit");
-			const answerLimit = settingForm.getValues("answerLimit");
-
-			const setting = {questionLimit, answerLimit};
-
-			const check = quizSettingForm.safeParse(setting);
+			const check = quizSettingForm.safeParse(getValues());
 
 			if (!check.success) {
 				throw new Error(check.error.issues[0].message, {cause: true});
