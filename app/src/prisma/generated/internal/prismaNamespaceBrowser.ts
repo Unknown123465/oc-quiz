@@ -116,6 +116,8 @@ export const QuizGameScalarFieldEnum = {
   answerCount: 'answerCount',
   retryUsed: 'retryUsed',
   candidates: 'candidates',
+  questions: 'questions',
+  replies: 'replies',
   createdAt: 'createdAt'
 } as const
 
