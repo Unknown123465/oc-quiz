@@ -22,3 +22,13 @@ export * from './enums';
  * 
  */
 export type Character = Prisma.CharacterModel
+/**
+ * Model QuizGame
+ * 
+ */
+export type QuizGame = Prisma.QuizGameModel
+/**
+ * Model QuizAnalysis
+ * 
+ */
+export type QuizAnalysis = Prisma.QuizAnalysisModel

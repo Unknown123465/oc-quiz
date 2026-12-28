@@ -51,7 +51,9 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
-  Character: 'Character'
+  Character: 'Character',
+  QuizGame: 'QuizGame',
+  QuizAnalysis: 'QuizAnalysis'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -100,6 +102,35 @@ export const CharacterScalarFieldEnum = {
 } as const
 
 export type CharacterScalarFieldEnum = (typeof CharacterScalarFieldEnum)[keyof typeof CharacterScalarFieldEnum]
+
+
+export const QuizGameScalarFieldEnum = {
+  gameId: 'gameId',
+  publicId: 'publicId',
+  charPublicLink: 'charPublicLink',
+  mode: 'mode',
+  status: 'status',
+  questionLimit: 'questionLimit',
+  answerLimit: 'answerLimit',
+  questionCount: 'questionCount',
+  answerCount: 'answerCount',
+  retryUsed: 'retryUsed',
+  candidates: 'candidates',
+  createdAt: 'createdAt'
+} as const
+
+export type QuizGameScalarFieldEnum = (typeof QuizGameScalarFieldEnum)[keyof typeof QuizGameScalarFieldEnum]
+
+
+export const QuizAnalysisScalarFieldEnum = {
+  charPublicLink: 'charPublicLink',
+  appearance: 'appearance',
+  blockedCount: 'blockedCount',
+  charImage: 'charImage',
+  createdAt: 'createdAt'
+} as const
+
+export type QuizAnalysisScalarFieldEnum = (typeof QuizAnalysisScalarFieldEnum)[keyof typeof QuizAnalysisScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -165,4 +196,20 @@ export const CharacterOrderByRelevanceFieldEnum = {
 } as const
 
 export type CharacterOrderByRelevanceFieldEnum = (typeof CharacterOrderByRelevanceFieldEnum)[keyof typeof CharacterOrderByRelevanceFieldEnum]
+
+
+export const QuizGameOrderByRelevanceFieldEnum = {
+  mode: 'mode',
+  status: 'status'
+} as const
+
+export type QuizGameOrderByRelevanceFieldEnum = (typeof QuizGameOrderByRelevanceFieldEnum)[keyof typeof QuizGameOrderByRelevanceFieldEnum]
+
+
+export const QuizAnalysisOrderByRelevanceFieldEnum = {
+  appearance: 'appearance',
+  charImage: 'charImage'
+} as const
+
+export type QuizAnalysisOrderByRelevanceFieldEnum = (typeof QuizAnalysisOrderByRelevanceFieldEnum)[keyof typeof QuizAnalysisOrderByRelevanceFieldEnum]
 

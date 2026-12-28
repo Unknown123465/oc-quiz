@@ -1,0 +1,20 @@
+.random_start {
+	display: grid;
+
+	& .random_button {
+		min-height: 64px;
+		font-size: 20px;
+	}
+
+	& .error_message {
+		margin: 0;
+		color: var(--error-text);
+		font-size: 13px;
+		font-weight: 600;
+		word-break: keep-all;
+
+		&:not(:empty) {
+			margin-top: 8px;
+		}
+	}
+}

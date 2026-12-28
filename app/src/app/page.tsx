@@ -2,7 +2,9 @@ import type {Metadata} from "next";
 import styles from "./page.module.css";
 import CodeForm from "./_components/home/CodeForm";
 import QuizSetting from "./_components/home/QuizSetting";
-import {ActionButton} from "@/components/ui/button";
+import QuizSettingProvider from "./_components/home/QuizSettingProvider";
+import QuizTitle from "./_components/home/QuizTitle";
+import RandomStart from "./_components/home/RandomStart";
 
 export const metadata: Metadata = {
 	title: "OC Quiz",
@@ -12,17 +14,17 @@ export const metadata: Metadata = {
 export default function Page() {
 	return (
 		<main className={styles.main}>
-			<h1>OC 스무고개</h1>
+			<QuizSettingProvider>
+				<QuizTitle />
 
-			<div className={styles.start}>
-				<ActionButton styleType="attention" className={styles.random_button}>
-					랜덤 캐릭터로 시작!
-				</ActionButton>
+				<div className={styles.start}>
+					<RandomStart />
 
-				<CodeForm />
+					<CodeForm />
 
-				<QuizSetting />
-			</div>
+					<QuizSetting />
+				</div>
+			</QuizSettingProvider>
 		</main>
 	);
 }

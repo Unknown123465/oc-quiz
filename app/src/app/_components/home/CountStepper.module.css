@@ -1,10 +1,13 @@
 .stepper {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: space-between;
 	align-items: center;
-	gap: 16px;
+	gap: 8px 16px;
 
 	& .label {
+		min-width: 0;
+		flex: 1;
 		color: var(--title-text);
 		font-size: 15px;
 		font-weight: 700;
@@ -16,6 +19,7 @@
 		display: flex;
 		align-items: center;
 		gap: 8px;
+		position: relative;
 
 		& .arrow {
 			width: 46px;
@@ -35,22 +39,36 @@
 		& .value {
 			width: 72px;
 			height: 46px;
-			display: flex;
-			justify-content: center;
-			align-items: center;
+			padding: 0;
 			color: var(--input-text);
+			font: inherit;
 			font-size: 17px;
 			font-weight: 800;
 			font-variant-numeric: tabular-nums;
+			letter-spacing: inherit;
+			text-align: center;
 			background-color: var(--card-dark-2);
+			border: 0;
 			border-radius: 10px;
+
+			&:focus {
+				outline: 2px solid var(--input-select-line);
+			}
 		}
+	}
+
+	& .description {
+		flex: 0 0 100%;
+		margin: 0;
+		color: var(--muted);
+		font-size: 13px;
+		word-break: keep-all;
 	}
 }
 
 @media (width < 768px) {
 	.stepper {
-		gap: 10px;
+		column-gap: 10px;
 
 		& .control {
 			gap: 6px;

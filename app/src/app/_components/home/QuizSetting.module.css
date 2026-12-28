@@ -5,18 +5,31 @@
 	border-radius: var(--radius-3);
 	box-shadow: var(--shadow-1);
 
-	& h2 {
-		margin: 0;
-		color: var(--title-text);
-		font-size: 20px;
-		font-weight: 800;
+	& .title {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 16px;
+
+		& h2 {
+			margin: 0;
+			color: var(--title-text);
+			font-size: 20px;
+			font-weight: 800;
+		}
+
+		& .reset_button {
+			width: 72px;
+			min-height: 38px;
+			font-size: 14px;
+		}
 	}
 
 	& ul {
 		margin: 18px 0 0;
 		padding: 0;
 		display: grid;
-		gap: 14px;
+		gap: 18px;
 		list-style: none;
 	}
 }
