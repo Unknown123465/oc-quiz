@@ -1,7 +1,7 @@
 import {type FinishReason, GoogleGenAI, type Schema, Type} from "@google/genai";
 import z from "zod";
 import {BLOCKED_FINISH_REASONS} from "./imageScanning";
-import {FAKE_NAME_PROMPT, GOOGLE_AI_MODEL, SAFETY_SETTINGS} from "./prompt";
+import {AI_RESPONSE_TIMEOUT, FAKE_NAME_PROMPT, GOOGLE_AI_MODEL, SAFETY_SETTINGS} from "./prompt";
 
 const MAX_OUTPUT_TOKENS = 500 as const;
 
@@ -29,6 +29,9 @@ const RESPONSE_SCHEMA: Schema = {
 
 const ai = new GoogleGenAI({
 	apiKey: process.env.GOOGLE_AI_API_KEY,
+	httpOptions: {
+		timeout: AI_RESPONSE_TIMEOUT,
+	},
 });
 
 interface NameScript {

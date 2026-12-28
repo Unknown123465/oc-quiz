@@ -21,6 +21,8 @@ export const SAFETY_SETTINGS: SafetySetting[] = SAFETY_CATEGORIES.map((category)
 	threshold: HarmBlockThreshold.BLOCK_NONE,
 }));
 
+export const AI_RESPONSE_TIMEOUT = 15000 as const;
+
 export const QUIZ_SYSTEM_PROMPT = `당신은 창작 캐릭터(자캐)를 맞히는 스무고개의 진행자입니다.
 아래 캐릭터 프로필이 이번 문제의 정답입니다.
 

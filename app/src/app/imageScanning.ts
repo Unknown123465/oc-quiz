@@ -1,7 +1,7 @@
 import {ApiError, FinishReason, GoogleGenAI} from "@google/genai";
 import db from "@/prisma/client";
 import {uuidToBin} from "@/prisma/uuid";
-import {createProfilePrompt, IMAGE_SCANNING_PROMPT, GOOGLE_AI_MODEL, QUIZ_SYSTEM_PROMPT, SAFETY_SETTINGS} from "./prompt";
+import {createProfilePrompt, IMAGE_SCANNING_PROMPT, GOOGLE_AI_MODEL, QUIZ_SYSTEM_PROMPT, SAFETY_SETTINGS, AI_RESPONSE_TIMEOUT} from "./prompt";
 import {CHARACTER_NOT_FOUND, characterCodeForm, INVALID_CHARACTER_CODE_MESSAGE} from "./validator";
 import {charImageBucket, charImageKey, readCharImage} from "./r2";
 
@@ -28,6 +28,9 @@ export const RETRY_MESSAGE = "퀴즈를 준비하다가 문제가 생겼어요. 
 
 const ai = new GoogleGenAI({
 	apiKey: process.env.GOOGLE_AI_API_KEY,
+	httpOptions: {
+		timeout: AI_RESPONSE_TIMEOUT,
+	},
 });
 
 export async function imageScanning(uuid: unknown): Promise<ImageScanningResult> {
