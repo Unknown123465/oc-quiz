@@ -40,9 +40,9 @@ export default function QuizBoard({mode, id, remainingQuestion, questions, hint,
 	let form = <QuestionForm mode={mode} id={id} canQuestion={remainingQuestion > 0} onAnswerClick={showAnswer} />;
 
 	if (isAnswering && candidates !== undefined) {
-		form = <CandidateList candidates={candidates} onBack={showQuestion} />;
+		form = <CandidateList mode={mode} id={id} candidates={candidates} onBack={showQuestion} />;
 	} else if (isAnswering) {
-		form = <AnswerForm onBack={showQuestion} />;
+		form = <AnswerForm mode={mode} id={id} onBack={showQuestion} />;
 	}
 
 	const questionText: string = remainingQuestion > 0 ? `${remainingQuestion}번 질문할 수 있어요` : "질문을 모두 썼어요. 정답을 외쳐 보세요!";

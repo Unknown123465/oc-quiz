@@ -41,9 +41,16 @@ export const quizModeForm = z.enum(["random", "code"]);
 
 export const QUESTION_MAX_LENGTH = 100 as const;
 export const REPLY_MAX_LENGTH = 20 as const;
+export const ANSWER_MAX_LENGTH = 20 as const;
 
 export const questionForm = z
 	.string("질문을 입력해 주세요.")
 	.trim()
 	.min(1, "질문을 입력해 주세요.")
 	.max(QUESTION_MAX_LENGTH, `질문은 ${QUESTION_MAX_LENGTH}자까지 입력할 수 있어요.`);
+
+export const answerForm = z
+	.string("캐릭터 이름을 입력해 주세요.")
+	.trim()
+	.min(1, "캐릭터 이름을 입력해 주세요.")
+	.max(ANSWER_MAX_LENGTH, `캐릭터 이름은 ${ANSWER_MAX_LENGTH}자까지 입력할 수 있어요.`);

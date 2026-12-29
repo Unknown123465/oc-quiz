@@ -1,0 +1,28 @@
+.confirm {
+	& p {
+		margin: 0;
+		font-size: 17px;
+		font-weight: 700;
+		line-height: 1.5;
+		text-align: center;
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+
+		&.error_message {
+			color: var(--error-text);
+			font-size: 13px;
+			font-weight: 600;
+
+			&:not(:empty) {
+				margin-top: 12px;
+			}
+		}
+	}
+
+	& .buttons {
+		margin-top: 24px;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10px;
+	}
+}

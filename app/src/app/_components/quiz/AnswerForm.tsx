@@ -1,34 +1,85 @@
 "use client";
 
+import {useId} from "react";
+import {unstable_rethrow} from "next/navigation";
 import {useForm} from "react-hook-form";
 import styles from "./QuizForm.module.css";
+import {answerSubmit} from "@/app/answerSubmit";
+import {ANSWER_MAX_LENGTH, answerForm} from "@/app/validator";
 import {ActionButton, SubmitButton} from "@/components/ui/button";
 import {TextInput} from "@/components/ui/input";
+import type {QuizMode} from "@/constants";
 
 interface AnswerFormValues {
 	answer: string;
 }
 
 interface AnswerFormProps {
+	mode: QuizMode;
+	id: string;
 	onBack: () => void;
 }
 
-export default function AnswerForm({onBack}: AnswerFormProps) {
-	const {control, handleSubmit} = useForm<AnswerFormValues>({
+/* 서버 액션의 응답을 받지 못했을 때(인터넷 끊김, 서버 중단 등) 보여 준다. */
+export const REQUEST_FAILURE_MESSAGE = "정답을 보내지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요." as const;
+
+export default function AnswerForm({mode, id, onBack}: AnswerFormProps) {
+	const errorId: string = useId();
+	const {
+		control,
+		formState: {isSubmitting, errors},
+		handleSubmit,
+		setError,
+	} = useForm<AnswerFormValues>({
 		defaultValues: {answer: ""},
 	});
 
-	/* 정답 확인은 아직 만들지 않았다. */
-	const onSubmit = () => {};
+	const onSubmit = async ({answer}: AnswerFormValues) => {
+		try {
+			const check = answerForm.safeParse(answer);
+
+			if (!check.success) {
+				throw new Error(check.error.issues[0].message, {cause: true});
+			}
+
+			/* 정답을 확인하면 서버 액션이 결과 페이지로 이동시키므로, 결과가 돌아오는 것은 실패했을 때뿐이다. */
+			const result = await answerSubmit(mode, id, check.data);
+
+			throw new Error(result.message, {cause: true});
+		} catch (err) {
+			unstable_rethrow(err);
+
+			setError("answer", {
+				message: err instanceof Error && err.cause ? err.message : REQUEST_FAILURE_MESSAGE,
+			});
+		}
+	};
 
 	return (
 		<form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
-			<TextInput name="answer" control={control} label="캐릭터 이름" ariaLabelOnly placeholder="캐릭터 이름을 입력해 주세요" autoComplete="off" height={56} />
+			<TextInput
+				name="answer"
+				control={control}
+				label="캐릭터 이름"
+				ariaLabelOnly
+				placeholder="캐릭터 이름을 입력해 주세요"
+				autoComplete="off"
+				height={56}
+				maxLength={ANSWER_MAX_LENGTH}
+				spellCheck={false}
+				describedBy={errors.answer && errorId}
+			/>
+
+			<p id={errorId} className={styles.error_message} role="alert">
+				{errors.answer?.message}
+			</p>
 
 			<div className={styles.buttons}>
-				<SubmitButton className={styles.button}>확인</SubmitButton>
+				<SubmitButton className={styles.button} disabled={isSubmitting}>
+					{isSubmitting ? "확인하고 있어요" : "확인"}
+				</SubmitButton>
 
-				<ActionButton className={styles.button} onClick={onBack}>
+				<ActionButton className={styles.button} disabled={isSubmitting} onClick={onBack}>
 					돌아가기
 				</ActionButton>
 			</div>

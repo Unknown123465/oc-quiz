@@ -7,12 +7,14 @@ import {useScrollLock} from "@/hooks/useScrollLock";
 interface QuizDialogProps {
 	title: string;
 	children: ReactNode;
+	/** 내용이 짧은 안내창이면 true를 넘겨 높이를 내용에 맞춘다. */
+	isCompact?: boolean;
 	open: boolean;
 	onClose: () => void;
 }
 
-/* 질문 기록과 힌트가 함께 쓰는 모달 틀 */
-export default function QuizDialog({title, children, open, onClose}: QuizDialogProps) {
+/* 질문 기록, 힌트, 확인 안내창이 함께 쓰는 모달 틀 */
+export default function QuizDialog({title, children, isCompact = false, open, onClose}: QuizDialogProps) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 
 	const titleId = useId();
@@ -35,7 +37,7 @@ export default function QuizDialog({title, children, open, onClose}: QuizDialogP
 	};
 
 	return (
-		<dialog className={styles.dialog} aria-labelledby={titleId} ref={dialogRef} onClose={onClose} onClick={backdropClick}>
+		<dialog className={`${styles.dialog} ${isCompact ? styles.compact : ""}`} aria-labelledby={titleId} ref={dialogRef} onClose={onClose} onClick={backdropClick}>
 			<div className={styles.head}>
 				<h2 id={titleId}>{title}</h2>
 
