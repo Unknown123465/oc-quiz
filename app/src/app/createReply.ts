@@ -6,7 +6,7 @@ import {BLOCKED_FINISH_REASONS} from "./imageScanning";
 import {AI_RESPONSE_TIMEOUT, createProfilePrompt, GOOGLE_AI_MODEL, type PromptCharacter, QUESTION_PROMPT, QUIZ_SYSTEM_PROMPT, SAFETY_SETTINGS} from "./prompt";
 import {REPLY_MAX_LENGTH} from "./validator";
 
-const MAX_OUTPUT_TOKENS = 200 as const;
+const MAX_OUTPUT_TOKENS = 300 as const;
 
 /* 답변이 너무 길거나 이름이 들어 있을 때 다시 답하게 하는 횟수(첫 답변 포함) */
 const MAX_ATTEMPT = 3 as const;
