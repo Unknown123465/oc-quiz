@@ -7,6 +7,7 @@ import {uuidToBin} from "@/prisma/uuid";
 import {imageScanning} from "./imageScanning";
 import {v7 as uuidv7} from "uuid";
 import {getDBErrorMessage} from "./getErrorMessage";
+import {saveGameCookie} from "./quizGame";
 
 interface StartCodeFailureResult {
 	success: false;
@@ -39,6 +40,7 @@ export async function startCodeSubmit(code: unknown, setting: unknown): Promise<
 	const {questionLimit, answerLimit} = settingCheck.data;
 
 	const codeBinary = uuidToBin(characterCode);
+	const gameId: string = uuidv7();
 
 	try {
 		const character = await db.character.findUnique({
@@ -93,7 +95,7 @@ export async function startCodeSubmit(code: unknown, setting: unknown): Promise<
 
 		await db.quizGame.create({
 			data: {
-				publicId: uuidToBin(uuidv7()),
+				publicId: uuidToBin(gameId),
 				mode: "code",
 				charPublicLink: codeBinary,
 				questionLimit,
@@ -108,6 +110,9 @@ export async function startCodeSubmit(code: unknown, setting: unknown): Promise<
 			message: getDBErrorMessage(err),
 		};
 	}
+
+	/* 주소에는 캐릭터 uuid만 있어서, 어느 게임인지는 쿠키에 저장한 게임 ID로 찾는다. */
+	await saveGameCookie(gameId, "code", characterCode);
 
 	redirect(`/share/${characterCode}`, "push");
 }

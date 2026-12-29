@@ -36,3 +36,5 @@ export const quizSettingForm = z.object({
 });
 
 export const CHARACTER_NOT_FOUND = "해당되는 캐릭터가 없어요. 코드에 오타가 있는지 확인해 주세요.";
+
+export const quizModeForm = z.enum(["random", "code"]);

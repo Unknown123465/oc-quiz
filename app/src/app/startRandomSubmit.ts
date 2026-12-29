@@ -5,6 +5,7 @@ import {redirect} from "next/navigation";
 import {v7 as uuidv7} from "uuid";
 import {createFakeNames} from "./createFakeNames";
 import {imageScanning, RETRY_MESSAGE} from "./imageScanning";
+import {saveGameCookie} from "./quizGame";
 import {PUBLIC_MODE_PUBLIC} from "./r2";
 import {CHARACTER_NOT_FOUND, quizSettingForm} from "./validator";
 import db from "@/prisma/client";
@@ -160,6 +161,8 @@ export async function startRandomSubmit(setting: unknown): Promise<StartRandomFa
 			message: NO_CHARACTER_MESSAGE,
 		};
 	}
+
+	await saveGameCookie(gameId, "random", gameId);
 
 	redirect(`/random/${gameId}`, "push");
 }
