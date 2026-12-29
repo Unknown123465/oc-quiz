@@ -32,10 +32,10 @@ export async function questionSubmit(mode: QuizMode, id: string, question: unkno
 		};
 	}
 
-	let game: QuizGameData | null;
+	let currentGame: QuizGameData | null = null;
 
 	try {
-		game = await loadQuizGame(mode, id);
+		currentGame = await loadQuizGame(mode, id);
 	} catch (err) {
 		console.error("[questionSubmit] 게임 조회 실패", err);
 
@@ -45,15 +45,13 @@ export async function questionSubmit(mode: QuizMode, id: string, question: unkno
 		};
 	}
 
-	if (game === null) {
-		redirect("/");
+	if (currentGame === null) {
+		redirect("/", "replace");
+	} else if (currentGame.status !== "progress") {
+		redirect(`${getQuizPath(mode, id)}/result`, "replace");
 	}
 
-	if (game.status !== "progress") {
-		redirect(`${getQuizPath(mode, id)}/result`);
-	}
-
-	const {publicId, questionCount, questionLimit, character} = game;
+	const {publicId, questionCount, questionLimit, character} = currentGame;
 
 	if (questionCount >= questionLimit) {
 		return {
@@ -75,15 +73,15 @@ export async function questionSubmit(mode: QuizMode, id: string, question: unkno
 		/* 답변을 받는 동안 다른 탭에서 질문했거나 게임이 끝났으면 저장하지 않는다.
 		   읽었을 때의 횟수를 조건에 넣어야 동시에 질문해도 제한을 넘거나 기록이 사라지지 않는다. */
 		const {count} = await db.quizGame.updateMany({
+			data: {
+				questionCount: questionCount + 1,
+				questions: [...toStringArray(currentGame.questions), check.data],
+				replies: [...toStringArray(currentGame.replies), reply],
+			},
 			where: {
 				publicId,
 				status: "progress",
 				questionCount,
-			},
-			data: {
-				questionCount: questionCount + 1,
-				questions: [...toStringArray(game.questions), check.data],
-				replies: [...toStringArray(game.replies), reply],
 			},
 		});
 

@@ -31,15 +31,21 @@ export default function QuizBoard({mode, id, remainingQuestion, questions, hint,
 
 	const lastQuestion: QuestionRecord | undefined = questions.at(-1);
 
-	const showAnswer = () => setIsAnswering(true);
-	const showQuestion = () => setIsAnswering(false);
+	const showAnswer = () => {
+		setIsAnswering(true);
+	};
+	const showQuestion = () => {
+		setIsAnswering(false);
+	};
 
 	/* 앞서 닫힌 모달의 close 이벤트가 늦게 와도 그 사이에 연 다른 모달은 닫지 않는다. */
-	const closeDialog = (type: QuizDialogType) => setOpenDialog((prev) => (prev === type ? null : prev));
+	const closeDialog = (dialogType: QuizDialogType) => {
+		setOpenDialog((prev) => (prev === dialogType ? null : prev));
+	};
 
 	let form = <QuestionForm mode={mode} id={id} canQuestion={remainingQuestion > 0} onAnswerClick={showAnswer} />;
 
-	if (isAnswering && candidates !== undefined) {
+	if (isAnswering && candidates) {
 		form = <CandidateList mode={mode} id={id} candidates={candidates} onBack={showQuestion} />;
 	} else if (isAnswering) {
 		form = <AnswerForm mode={mode} id={id} onBack={showQuestion} />;

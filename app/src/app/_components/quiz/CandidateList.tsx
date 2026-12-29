@@ -30,7 +30,7 @@ export default function CandidateList({mode, id, candidates, onBack}: CandidateL
 		setIsOpen(true);
 	};
 
-	const submitName = () => {
+	const submitName = async () => {
 		setErrorMessage("");
 
 		startTransition(async () => {

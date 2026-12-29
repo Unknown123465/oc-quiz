@@ -33,7 +33,9 @@ export default function QuestionForm({mode, id, canQuestion, onAnswerClick}: Que
 		reset,
 		setError,
 	} = useForm<QuestionFormValues>({
-		defaultValues: {question: ""},
+		defaultValues: {
+			question: "",
+		},
 	});
 
 	const onSubmit = async ({question}: QuestionFormValues) => {

@@ -45,7 +45,9 @@ export default function AnswerForm({mode, id, onBack}: AnswerFormProps) {
 			/* 정답을 확인하면 서버 액션이 결과 페이지로 이동시키므로, 결과가 돌아오는 것은 실패했을 때뿐이다. */
 			const result = await answerSubmit(mode, id, check.data);
 
-			throw new Error(result.message, {cause: true});
+			if (!result.success) {
+				throw new Error(result.message, {cause: true});
+			}
 		} catch (err) {
 			unstable_rethrow(err);
 

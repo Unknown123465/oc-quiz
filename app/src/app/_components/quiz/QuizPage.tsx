@@ -15,11 +15,11 @@ export default async function QuizPage({mode, id}: QuizPageProps) {
 	const game = await loadQuizGame(mode, id);
 
 	if (game === null) {
-		redirect("/");
+		redirect("/", "replace");
 	}
 
 	if (game.status !== "progress") {
-		redirect(`${getQuizPath(mode, id)}/result`);
+		redirect(`${getQuizPath(mode, id)}/result`, "replace");
 	}
 
 	const replies: string[] = toStringArray(game.replies);

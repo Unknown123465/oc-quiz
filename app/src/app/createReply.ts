@@ -84,18 +84,14 @@ export async function createReply(character: PromptCharacter, appearance: string
 	let previousReply: string | null = null;
 
 	for (let attempt = 0; attempt < MAX_ATTEMPT; attempt++) {
-		const contents: string[] = [
-			createProfilePrompt(character, true),
-			`<character-appearance>\n${appearance}\n</character-appearance>`,
-			`<question>${questionText}</question>`,
-		];
+		const contents: string[] = [createProfilePrompt(character, true), `<character-appearance>\n${appearance}\n</character-appearance>`, `<question>${questionText}</question>`];
 
 		if (previousReply !== null) {
-			contents.push(
-				isNameIncluded
-					? `앞서 만든 답변 "${previousReply}"에는 캐릭터 이름과 같은 글자가 들어 있습니다. 그 글자를 쓰지 말고 다른 말로 바꿔 답하세요.`
-					: `앞서 만든 답변 "${previousReply}"은 ${previousReply.length}자라서 쓸 수 없습니다. 가장 중요한 한 가지만 남겨 ${REPLY_MAX_LENGTH}자 이내로 줄이세요.`
-			);
+			const pushContent: string = isNameIncluded
+				? `앞서 만든 답변 "${previousReply}"에는 캐릭터 이름과 같은 글자가 들어 있습니다. 그 글자를 쓰지 말고 다른 말로 바꿔 답하세요.`
+				: `앞서 만든 답변 "${previousReply}"은 ${previousReply.length}자라서 쓸 수 없습니다. 가장 중요한 한 가지만 남겨 ${REPLY_MAX_LENGTH}자 이내로 줄이세요.`;
+
+			contents.push(pushContent);
 		}
 
 		const aiResponse = await ai.models.generateContent({
@@ -113,7 +109,7 @@ export async function createReply(character: PromptCharacter, appearance: string
 		const blockReason = aiResponse.promptFeedback?.blockReason;
 		const finishReason: FinishReason | undefined = aiResponse.candidates?.[0]?.finishReason;
 
-		if (blockReason !== undefined || (finishReason !== undefined && BLOCKED_FINISH_REASONS.includes(finishReason))) {
+		if (blockReason || (finishReason && BLOCKED_FINISH_REASONS.includes(finishReason))) {
 			console.warn("[createReply] 안전 필터 차단", blockReason ?? finishReason);
 
 			return null;
@@ -125,7 +121,7 @@ export async function createReply(character: PromptCharacter, appearance: string
 		/* AI는 글자 수를 자주 넘긴다. 보통 답변이 길면 짧은 답변을 쓴다. */
 		const reply: string | undefined = safeReplies.find((safeReply) => safeReply.length <= REPLY_MAX_LENGTH);
 
-		if (reply !== undefined) {
+		if (reply) {
 			return reply;
 		}
 
@@ -144,5 +140,5 @@ export async function createReply(character: PromptCharacter, appearance: string
 	/* 끝까지 길게 답해도 "네"나 "아니요"로 시작하면 뒤에 덧붙인 말을 떼고 답한다. */
 	const yesOrNo: string | undefined = previousReply?.match(YES_OR_NO)?.[1];
 
-	return yesOrNo !== undefined ? `${yesOrNo}.` : null;
+	return yesOrNo ? `${yesOrNo}.` : null;
 }
