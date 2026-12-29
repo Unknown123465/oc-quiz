@@ -35,6 +35,15 @@ const ai = new GoogleGenAI({
 	},
 });
 
+const JAMO_LABEL = "한글 낱자(ㅁ, ㅏ 등)" as const;
+
+const JAMO = /[ㄱ-ㅎㅏ-ㅣ]/;
+
+const CONSONANTS = "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ" as const;
+const VOWELS = "ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ" as const;
+
+const FAKE_NAME_COUNT = 3 as const;
+
 interface NameScript {
 	label: string;
 	pattern: RegExp;
@@ -43,7 +52,9 @@ interface NameScript {
 /* \p{Script=값}은 유니코드에서 그 문자로 분류된 글자 하나를 찾는다(u 플래그 필수).
    언어가 아니라 문자가 기준이라, 한글로 적은 "올리버"는 영어 이름이어도 Hangul이다. */
 const NAME_SCRIPTS: readonly NameScript[] = [
-	{label: "한글", pattern: /\p{Script=Hangul}/u},
+	{label: "한글", pattern: /[가-힣]/},
+	/* 이름이 "ㅁㄴㅇㄹ"인데 보기가 "하루카"면 정답이 드러나므로, 완성된 글자와 낱자를 나눈다. */
+	{label: JAMO_LABEL, pattern: JAMO},
 	/* 영어뿐 아니라 프랑스어, 독일어, 스페인어처럼 é, ü, ñ이 들어간 이름도 로마자다. */
 	{label: "로마자", pattern: /\p{Script=Latin}/u},
 	{label: "키릴 문자", pattern: /\p{Script=Cyrillic}/u},
@@ -54,7 +65,41 @@ const NAME_SCRIPTS: readonly NameScript[] = [
 /* 이름에 한 글자라도 쓰인 문자의 라벨을 모두 돌려준다. "루나 Luna"면 ["한글", "로마자"]다.
    후보 중 정답만 문자가 다르면 바로 드러나므로 가짜 이름도 여기에 맞춘다. */
 function getScriptLabels(name: string): string[] {
-	return NAME_SCRIPTS.filter(({pattern}) => pattern.test(name)).map(({label}) => label);
+	const normalized: string = name.normalize("NFC");
+
+	return NAME_SCRIPTS.filter(({pattern}) => pattern.test(normalized)).map(({label}) => label);
+}
+
+/* 자음은 다른 자음으로, 모음은 다른 모음으로 바꾼다. 숫자, 기호, 띄어쓰기는 그대로 둔다.
+   "ㅋㅋㅋ"처럼 같은 글자가 반복되면 가짜 이름도 "ㅂㅂㅂ"처럼 반복되게 같은 글자끼리 묶어 바꾼다. */
+function createFakeJamoName(answerName: string): string {
+	const changedLetters = new Map<string, string>();
+
+	for (const letter of new Set(answerName)) {
+		if (JAMO.test(letter)) {
+			const usedLetters: string[] = [...changedLetters.values()];
+			const letters: string[] = [...(/[ㄱ-ㅎ]/.test(letter) ? CONSONANTS : VOWELS)];
+			const unusedLetters: string[] = letters.filter((item) => !usedLetters.includes(item));
+
+			/* 이름에 쓰인 자음이나 모음의 종류가 많아 남은 글자가 없으면 이미 쓴 글자도 고른다. */
+			const choices: string[] = unusedLetters.length > 0 ? unusedLetters : letters;
+
+			changedLetters.set(letter, choices[Math.floor(Math.random() * choices.length)]);
+		}
+	}
+
+	return [...answerName].map((letter) => changedLetters.get(letter) ?? letter).join("");
+}
+
+/* "ㅁㄴㅇㄹ"처럼 낱자로만 된 이름은 뜻이나 유래가 없으므로 AI 없이 무작위로 만든다. */
+function createFakeJamoNames(answerName: string): string[] {
+	const names = new Set<string>([answerName]);
+
+	while (names.size < FAKE_NAME_COUNT + 1) {
+		names.add(createFakeJamoName(answerName));
+	}
+
+	return [...names].slice(1);
 }
 
 function parseFakeNames(text: string, answerName: string): string[] | null {
@@ -91,6 +136,10 @@ function isSameScript(fakeNames: string[], answerName: string): boolean {
 /* 정답과 함께 보여 줄 가짜 이름 3개를 만든다.
    정답 이름이 안전 필터에 막히면 null을 돌려주고, AI 서버 오류는 그대로 던진다. */
 export async function createFakeNames(answerName: string): Promise<string[] | null> {
+	if (getScriptLabels(answerName).join() === JAMO_LABEL) {
+		return createFakeJamoNames(answerName);
+	}
+
 	const nameScript: string = getScriptLabels(answerName).join(", ") || "정답과 비슷한 문자";
 
 	/* 문자만 정답과 다른 이름. 끝까지 맞는 이름을 받지 못하면 게임을 막는 대신 이 이름을 쓴다. */
