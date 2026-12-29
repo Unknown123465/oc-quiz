@@ -30,13 +30,24 @@
 		width: 100%;
 		max-width: 400px;
 		margin-top: 36px;
-		display: flex;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
 		gap: 12px;
 
 		& .button {
 			min-height: 56px;
-			flex: 1;
 		}
+
+		& .retry {
+			grid-column: 1 / -1;
+		}
+	}
+
+	& .error_message {
+		margin-top: 12px;
+		color: var(--error-text);
+		font-size: 13px;
+		font-weight: 600;
 	}
 }
 
