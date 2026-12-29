@@ -2,9 +2,9 @@
 
 import {refresh} from "next/cache";
 import {redirect} from "next/navigation";
-import {createReply} from "./createReply";
-import {loadQuizGame, type QuizGameData, toStringArray} from "./quizGame";
-import {questionForm} from "./validator";
+import {createReply} from "@/app/createReply";
+import {loadQuizGame, type QuizGameData, toStringArray} from "@/app/quizGame";
+import {questionForm} from "@/app/validator";
 import {getQuizPath, type QuizMode} from "@/constants";
 import db from "@/prisma/client";
 

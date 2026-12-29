@@ -5,7 +5,7 @@ import {useForm, useFormContext} from "react-hook-form";
 import styles from "./CodeForm.module.css";
 import {SubmitButton} from "@/components/ui/button";
 import {TextInput} from "@/components/ui/input";
-import {startCodeSubmit} from "@/app/startCodeSubmit";
+import {startCodeSubmit} from "@/actions/start/startCodeSubmit";
 import {unstable_rethrow} from "next/navigation";
 import {QuizSettingValues} from "./QuizSettingProvider";
 import {quizSettingForm} from "@/app/validator";

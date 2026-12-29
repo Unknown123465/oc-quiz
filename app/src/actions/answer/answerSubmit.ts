@@ -1,9 +1,9 @@
 "use server";
 
 import {redirect} from "next/navigation";
-import {getCloseType, normalizeName} from "./compareName";
-import {hasExtraChance, loadQuizGame, type QuizGameData, toStringArray} from "./quizGame";
-import {answerForm} from "./validator";
+import {getCloseType, normalizeName} from "@/app/compareName";
+import {hasExtraChance, loadQuizGame, type QuizGameData, toStringArray} from "@/app/quizGame";
+import {answerForm} from "@/app/validator";
 import {getQuizPath, type QuizMode} from "@/constants";
 import db from "@/prisma/client";
 

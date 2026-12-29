@@ -8,7 +8,7 @@ import styles from "./FailureResult.module.css";
 import TryAnotherButton from "./TryAnotherButton";
 import ConfirmDialog from "@/app/_components/quiz/ConfirmDialog";
 import type {CloseType} from "@/app/compareName";
-import {type AnswerCharacter, showAnswerSubmit} from "@/app/showAnswerSubmit";
+import {type AnswerCharacter, showAnswerSubmit} from "@/actions/answer/showAnswerSubmit";
 import {ActionButton, LinkButton} from "@/components/ui/button";
 import {getQuizPath, type QuizMode} from "@/constants";
 

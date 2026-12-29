@@ -3,7 +3,7 @@
 import {useState, useTransition} from "react";
 import {unstable_rethrow} from "next/navigation";
 import styles from "./TryAnotherButton.module.css";
-import {startRandomSubmit} from "@/app/startRandomSubmit";
+import {startRandomSubmit} from "@/actions/start/startRandomSubmit";
 import {QUIZ_SETTING_RANGE} from "@/app/validator";
 import {ActionButton, LinkButton} from "@/components/ui/button";
 import type {QuizMode} from "@/constants";

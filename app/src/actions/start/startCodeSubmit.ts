@@ -1,13 +1,13 @@
 "use server";
 
 import {redirect} from "next/navigation";
-import {CHARACTER_NOT_FOUND, characterCodeForm, INVALID_CHARACTER_CODE_MESSAGE, quizSettingForm} from "./validator";
+import {CHARACTER_NOT_FOUND, characterCodeForm, INVALID_CHARACTER_CODE_MESSAGE, quizSettingForm} from "@/app/validator";
 import db from "@/prisma/client";
 import {uuidToBin} from "@/prisma/uuid";
-import {imageScanning} from "./imageScanning";
+import {imageScanning} from "@/app/imageScanning";
 import {v7 as uuidv7} from "uuid";
-import {getDBErrorMessage} from "./getErrorMessage";
-import {saveGameCookie} from "./quizGame";
+import {getDBErrorMessage} from "@/app/getErrorMessage";
+import {saveGameCookie} from "@/app/quizGame";
 
 interface StartCodeFailureResult {
 	success: false;

@@ -1,7 +1,7 @@
 "use server";
 
 import {redirect} from "next/navigation";
-import {loadQuizGame, type QuizGameData} from "./quizGame";
+import {loadQuizGame, type QuizGameData} from "@/app/quizGame";
 import type {QuizMode} from "@/constants";
 import db from "@/prisma/client";
 import {binToUuid} from "@/prisma/uuid";

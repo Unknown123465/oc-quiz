@@ -6,7 +6,7 @@ import {josa} from "es-hangul";
 import {REQUEST_FAILURE_MESSAGE} from "./AnswerForm";
 import styles from "./CandidateList.module.css";
 import ConfirmDialog from "./ConfirmDialog";
-import {answerSubmit} from "@/app/answerSubmit";
+import {answerSubmit} from "@/actions/answer/answerSubmit";
 import {ActionButton} from "@/components/ui/button";
 import type {QuizMode} from "@/constants";
 

@@ -4,7 +4,7 @@ import {useId} from "react";
 import {unstable_rethrow} from "next/navigation";
 import {useForm} from "react-hook-form";
 import styles from "./QuizForm.module.css";
-import {answerSubmit} from "@/app/answerSubmit";
+import {answerSubmit} from "@/actions/answer/answerSubmit";
 import {ANSWER_MAX_LENGTH, answerForm} from "@/app/validator";
 import {ActionButton, SubmitButton} from "@/components/ui/button";
 import {TextInput} from "@/components/ui/input";

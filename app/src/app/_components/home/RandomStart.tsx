@@ -5,7 +5,7 @@ import {unstable_rethrow} from "next/navigation";
 import {useFormContext} from "react-hook-form";
 import styles from "./RandomStart.module.css";
 import type {QuizSettingValues} from "./QuizSettingProvider";
-import {startRandomSubmit} from "@/app/startRandomSubmit";
+import {startRandomSubmit} from "@/actions/start/startRandomSubmit";
 import {ActionButton} from "@/components/ui/button";
 
 /* 서버 액션의 응답을 받지 못했을 때(인터넷 끊김, 서버 중단 등) 보여 준다. */

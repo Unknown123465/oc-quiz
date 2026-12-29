@@ -3,11 +3,11 @@
 import crypto from "crypto";
 import {redirect} from "next/navigation";
 import {v7 as uuidv7} from "uuid";
-import {createFakeNames} from "./createFakeNames";
-import {imageScanning, RETRY_MESSAGE} from "./imageScanning";
-import {loadQuizGame, saveGameCookie} from "./quizGame";
-import {PUBLIC_MODE_PUBLIC} from "./r2";
-import {CHARACTER_NOT_FOUND, quizSettingForm} from "./validator";
+import {createFakeNames} from "@/app/createFakeNames";
+import {imageScanning, RETRY_MESSAGE} from "@/app/imageScanning";
+import {loadQuizGame, saveGameCookie} from "@/app/quizGame";
+import {PUBLIC_MODE_PUBLIC} from "@/app/r2";
+import {CHARACTER_NOT_FOUND, quizSettingForm} from "@/app/validator";
 import db from "@/prisma/client";
 import {binToUuid, uuidToBin} from "@/prisma/uuid";
 
