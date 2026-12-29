@@ -1,5 +1,6 @@
 import {type FinishReason, GoogleGenAI, type Schema, Type} from "@google/genai";
 import z from "zod";
+import {normalizeName} from "./compareName";
 import {BLOCKED_FINISH_REASONS} from "./imageScanning";
 import {AI_RESPONSE_TIMEOUT, FAKE_NAME_PROMPT, GOOGLE_AI_MODEL, SAFETY_SETTINGS} from "./prompt";
 
@@ -54,13 +55,6 @@ const NAME_SCRIPTS: readonly NameScript[] = [
    후보 중 정답만 문자가 다르면 바로 드러나므로 가짜 이름도 여기에 맞춘다. */
 function getScriptLabels(name: string): string[] {
 	return NAME_SCRIPTS.filter(({pattern}) => pattern.test(name)).map(({label}) => label);
-}
-
-/* 띄어쓰기나 대소문자만 다른 이름은 같은 이름으로 본다.
-   "하"는 한 글자(하)로도, 자모를 이은 두 글자(ᄒ+ᅡ)로도 저장될 수 있고 둘은 ===로 비교하면 다르다.
-   normalize("NFC")는 이런 글자를 합쳐진 형태로 통일한다. */
-function normalizeName(name: string): string {
-	return name.normalize("NFC").replaceAll(/\s/g, "").toLowerCase();
 }
 
 function parseFakeNames(text: string, answerName: string): string[] | null {
