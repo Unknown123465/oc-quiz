@@ -1,7 +1,7 @@
 import {type FinishReason, GoogleGenAI, type Schema, Type} from "@google/genai";
 import {getChoseong} from "es-hangul";
 import z from "zod";
-import {normalizeName} from "./compareName";
+import {getNameParts, normalizeName} from "./compareName";
 import {BLOCKED_FINISH_REASONS} from "./imageScanning";
 import {AI_RESPONSE_TIMEOUT, createProfilePrompt, GOOGLE_AI_MODEL, type PromptCharacter, QUESTION_PROMPT, QUIZ_SYSTEM_PROMPT, SAFETY_SETTINGS} from "./prompt";
 import {REPLY_MAX_LENGTH} from "./validator";
@@ -50,14 +50,11 @@ function removeSymbols(text: string): string {
 /* 답변에 캐릭터 이름, 띄어 쓴 이름의 일부(성, 이름), 초성 중 하나라도 들어 있는지 확인한다. */
 export function hasCharacterName(reply: string, characterName: string): boolean {
 	const replyText: string = removeSymbols(reply);
-
-	/* 성이 한 글자면 평범한 답변에도 자주 들어 있어 일부를 찾을 때는 두 글자부터 확인한다. */
-	const nameParts: string[] = characterName.split(/\s+/).filter((part) => removeSymbols(part).length >= 2);
 	const choseong: string = getChoseong(characterName).replaceAll(/\s/g, "");
 
 	return (
 		normalizeName(reply).includes(normalizeName(characterName)) ||
-		[characterName, ...nameParts].some((name) => replyText.includes(removeSymbols(name))) ||
+		[characterName, ...getNameParts(characterName)].some((name) => replyText.includes(removeSymbols(name))) ||
 		(choseong.length >= 2 && replyText.includes(choseong))
 	);
 }
@@ -88,7 +85,7 @@ export async function createReply(character: PromptCharacter, appearance: string
 
 	for (let attempt = 0; attempt < MAX_ATTEMPT; attempt++) {
 		const contents: string[] = [
-			createProfilePrompt(character),
+			createProfilePrompt(character, true),
 			`<character-appearance>\n${appearance}\n</character-appearance>`,
 			`<question>${questionText}</question>`,
 		];

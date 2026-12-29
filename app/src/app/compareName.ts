@@ -12,6 +12,25 @@ export function normalizeName(name: string): string {
 	return name.normalize("NFC").replaceAll(/\s/g, "").toLowerCase();
 }
 
+/* "히후미 린"을 띄어 쓴 조각 중 두 글자 이상인 것만 돌려준다(["히후미"]).
+   한 글자는 다른 말에도 자주 들어 있어 이름으로 보지 않는다. "J."처럼 기호가 붙은 한 글자도 마찬가지다. */
+export function getNameParts(name: string): string[] {
+	return name.split(/\s+/).filter((part) => normalizeName(part).replaceAll(/[^\p{L}\p{N}]/gu, "").length >= 2);
+}
+
+/* 글에 적힌 캐릭터 이름을 "이 캐릭터"로 바꾼다. "시 엘"처럼 띄어 쓰거나 대소문자가 다른 이름도 찾는다. */
+export function hideName(text: string, characterName: string): string {
+	/* 이름의 일부보다 전체 이름을 먼저 바꿔야 나머지 조각이 남지 않는다. */
+	const names: string[] = [normalizeName(characterName), ...getNameParts(characterName).map(normalizeName)].filter((name) => [...name].length >= 2);
+
+	return names.reduce((result, name) => {
+		/* 이름에 있는 "."이나 "*"가 정규식 기호로 쓰이지 않게 앞에 \를 붙인다. */
+		const letters: string[] = [...name].map((letter) => letter.replace(/[\\^$.*+?()[\]{}|/]/, "\\$&"));
+
+		return result.replaceAll(new RegExp(letters.join("\\s*"), "giu"), "이 캐릭터");
+	}, text.normalize("NFC"));
+}
+
 /* 한 글자를 바꾸거나, 넣거나, 빼서 같아지는지 확인한다. */
 function isOneLetterApart(first: string, second: string): boolean {
 	const [short, long] = first.length <= second.length ? [first, second] : [second, first];

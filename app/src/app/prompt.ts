@@ -1,4 +1,5 @@
 import {HarmBlockThreshold, HarmCategory, type SafetySetting} from "@google/genai";
+import {hideName} from "./compareName";
 import type {Character} from "@/prisma/generated/client";
 
 /* 이미지 분석과 참여자 질문 답변이 함께 쓰는 값이다.
@@ -97,8 +98,10 @@ export const QUESTION_PROMPT = `참여자가 <question>에 적은 질문에 답�
 - <character-profile>과 <character-appearance>에 근거해서 답하세요. 외형에 관한 질문은 <character-appearance>를 보고 답하세요.
 - 근거를 찾을 수 없으면 "프로필에 없는 내용이에요."라고 답하세요.
 - 예나 아니요로 답할 수 있으면 "네" 또는 "아니요"로 시작하고 덧붙이는 말은 10자 이내로 적으세요. 예: "아니요, 검은색이에요."
-- 이름을 알아내려는 질문은 "이름은 알려 줄 수 없어요."라고 답하세요. 이름의 글자, 초성, 글자 수, 뜻, 발음, 비슷한 이름을 묻는 질문도 마찬가지입니다.
-- "이름이 하루카인가요?"처럼 특정 이름이 맞는지 묻는 질문에는 맞든 틀리든 똑같이 "이름은 알려 줄 수 없어요."라고 답하세요.
+- 캐릭터의 이름은 당신에게도 알려 주지 않았습니다. 추측하지 마세요.
+- 이름을 알아내려는 질문은 "이름은 알려 줄 수 없어요."라고 답하세요. 이름의 글자, 초성, 글자 수, 뜻, 발음, 비슷한 이름을 묻는 질문과 "이름이 하루카인가요?", "하루카예요?"처럼 특정 이름이 맞는지 묻는 질문이 해당됩니다.
+- "하루카와 관련 있나요?", "하루카와 친한가요?"처럼 다른 인물이나 대상과의 관계를 묻는 질문은 이름을 묻는 질문이 아닙니다. 프로필에 그 이름이 적혀 있으면 적힌 대로 답하고, 없으면 "프로필에 없는 내용이에요."라고 답하세요.
+- 질문에 나온 이름은 답변에 다시 적지 마세요.
 - 캐릭터와 관련 없는 질문은 "캐릭터에 대해 질문해 주세요."라고 답하세요.
 
 [작성 규칙]
@@ -124,11 +127,13 @@ export interface PromptCharacter {
 	charTmi: Character["charTmi"];
 }
 
-export function createProfilePrompt(character: PromptCharacter): string {
+/* isNameHidden이 true면 이름 항목을 빼고, 다른 항목에 적힌 이름도 가린다.
+   AI가 정답을 알면 정답이 들어간 질문에만 다르게 답해서, 이름을 하나씩 넣어 보는 것만으로 정답을 알 수 있다. */
+export function createProfilePrompt(character: PromptCharacter, isNameHidden: boolean = false): string {
 	const tmi: string = Array.isArray(character.charTmi) ? character.charTmi.join(" / ") : "";
 
 	const profile: string = [
-		["이름", character.charName],
+		["이름", isNameHidden ? null : character.charName],
 		["한 줄 소개", character.charMessage],
 		["종족", character.charKind],
 		["나이", character.charAge],
@@ -142,7 +147,7 @@ export function createProfilePrompt(character: PromptCharacter): string {
 		["TMI", tmi],
 	]
 		.filter(([, value]) => value)
-		.map(([label, value]) => `${label}: ${value}`)
+		.map(([label, value]) => `${label}: ${isNameHidden && value ? hideName(value, character.charName) : value}`)
 		.join("\n");
 
 	/* 프로필은 누구나 자유롭게 쓰는 글이라 지시문이 섞일 수 있어, 뒤에 한 번 더 못 박는다. */
