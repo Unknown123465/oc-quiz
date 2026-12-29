@@ -10,18 +10,22 @@ import QuestionForm from "./QuestionForm";
 import QuestionListDialog from "./QuestionListDialog";
 import type {QuestionRecord, QuizHint} from "./types";
 import {ActionButton} from "@/components/ui/button";
+import type {QuizMode} from "@/constants";
 
 type QuizDialogType = "questions" | "hint";
 
 interface QuizBoardProps {
+	mode: QuizMode;
+	id: string;
 	remainingQuestion: number;
 	questions: QuestionRecord[];
-	hint: QuizHint;
+	/** 힌트 기능을 만들기 전이라 아직 넘기지 않는다. 없으면 힌트 버튼을 누를 수 없다. */
+	hint?: QuizHint;
 	/** 랜덤에서만 넘긴다. 없으면 이름을 직접 입력하는 화면이 나온다. */
 	candidates?: readonly string[];
 }
 
-export default function QuizBoard({remainingQuestion, questions, hint, candidates}: QuizBoardProps) {
+export default function QuizBoard({mode, id, remainingQuestion, questions, hint, candidates}: QuizBoardProps) {
 	const [isAnswering, setIsAnswering] = useState<boolean>(false);
 	const [openDialog, setOpenDialog] = useState<QuizDialogType | null>(null);
 
@@ -33,7 +37,7 @@ export default function QuizBoard({remainingQuestion, questions, hint, candidate
 	/* 앞서 닫힌 모달의 close 이벤트가 늦게 와도 그 사이에 연 다른 모달은 닫지 않는다. */
 	const closeDialog = (type: QuizDialogType) => setOpenDialog((prev) => (prev === type ? null : prev));
 
-	let form = <QuestionForm onAnswerClick={showAnswer} />;
+	let form = <QuestionForm mode={mode} id={id} canQuestion={remainingQuestion > 0} onAnswerClick={showAnswer} />;
 
 	if (isAnswering && candidates !== undefined) {
 		form = <CandidateList candidates={candidates} onBack={showQuestion} />;
@@ -41,12 +45,14 @@ export default function QuizBoard({remainingQuestion, questions, hint, candidate
 		form = <AnswerForm onBack={showQuestion} />;
 	}
 
+	const questionText: string = remainingQuestion > 0 ? `${remainingQuestion}번 질문할 수 있어요` : "질문을 모두 썼어요. 정답을 외쳐 보세요!";
+
 	return (
 		<main className={styles.main}>
 			<div className={styles.title}>
 				<h1>스무고개 시작!</h1>
 
-				<p>{isAnswering ? "캐릭터의 이름은?!" : `${remainingQuestion}번 질문할 수 있어요`}</p>
+				<p>{isAnswering ? "캐릭터의 이름은?!" : questionText}</p>
 			</div>
 
 			<div className={styles.board}>
@@ -57,7 +63,7 @@ export default function QuizBoard({remainingQuestion, questions, hint, candidate
 						질문 기록
 					</ActionButton>
 
-					<ActionButton ariaHasPopup="dialog" onClick={() => setOpenDialog("hint")}>
+					<ActionButton ariaHasPopup="dialog" disabled={hint === undefined} onClick={() => setOpenDialog("hint")}>
 						힌트
 					</ActionButton>
 				</div>
@@ -67,7 +73,7 @@ export default function QuizBoard({remainingQuestion, questions, hint, candidate
 
 			<QuestionListDialog questions={questions} open={openDialog === "questions"} onClose={() => closeDialog("questions")} />
 
-			<HintDialog hint={hint} open={openDialog === "hint"} onClose={() => closeDialog("hint")} />
+			{hint !== undefined ? <HintDialog hint={hint} open={openDialog === "hint"} onClose={() => closeDialog("hint")} /> : null}
 		</main>
 	);
 }
