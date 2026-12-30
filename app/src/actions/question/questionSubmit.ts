@@ -2,7 +2,7 @@
 
 import {refresh} from "next/cache";
 import {redirect} from "next/navigation";
-import {createReply} from "@/app/createReply";
+import {createReply, getPreviousQuestions, isRefusalReply} from "@/app/createReply";
 import {loadQuizGame, type QuizGameData, toStringArray} from "@/app/quizGame";
 import {questionForm} from "@/app/validator";
 import {getQuizPath, type QuizMode} from "@/constants";
@@ -61,7 +61,10 @@ export async function questionSubmit(mode: QuizMode, id: string, question: unkno
 	}
 
 	try {
-		const reply = await createReply(character, character.quizAnalysis?.appearance ?? "", check.data);
+		const questions: string[] = toStringArray(currentGame.questions);
+		const replies: string[] = toStringArray(currentGame.replies);
+
+		const reply = await createReply(character, character.quizAnalysis?.appearance ?? "", check.data, getPreviousQuestions(questions, replies));
 
 		if (reply === null) {
 			return {
@@ -75,8 +78,8 @@ export async function questionSubmit(mode: QuizMode, id: string, question: unkno
 		const {count} = await db.quizGame.updateMany({
 			data: {
 				questionCount: questionCount + 1,
-				questions: [...toStringArray(currentGame.questions), check.data],
-				replies: [...toStringArray(currentGame.replies), reply],
+				questions: [...questions, check.data],
+				replies: [...replies, reply],
 			},
 			where: {
 				publicId,
@@ -91,6 +94,14 @@ export async function questionSubmit(mode: QuizMode, id: string, question: unkno
 			return {
 				success: false,
 				message: "다른 창에서 게임이 먼저 진행됐어요. 확인하고 다시 질문해 주세요.",
+			};
+		}
+
+		/* 거절한 질문도 횟수와 기록에는 남기고, 입력 칸 밑에 거절한 이유를 보여 준다. */
+		if (isRefusalReply(reply)) {
+			return {
+				success: false,
+				message: reply,
 			};
 		}
 

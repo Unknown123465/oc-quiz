@@ -3,7 +3,7 @@ import {getChoseong} from "es-hangul";
 import z from "zod";
 import {getNameParts, normalizeName} from "./compareName";
 import {BLOCKED_FINISH_REASONS} from "./imageScanning";
-import {AI_RESPONSE_TIMEOUT, createProfilePrompt, GOOGLE_AI_MODEL, type PromptCharacter, QUESTION_PROMPT, QUIZ_SYSTEM_PROMPT, SAFETY_SETTINGS} from "./prompt";
+import {AI_RESPONSE_TIMEOUT, createProfilePrompt, GOOGLE_AI_MODEL, NAME_REFUSAL_REPLY, OFF_TOPIC_REPLY, type PromptCharacter, QUESTION_PROMPT, QUIZ_SYSTEM_PROMPT, SAFETY_SETTINGS} from "./prompt";
 import {REPLY_MAX_LENGTH} from "./validator";
 
 const MAX_OUTPUT_TOKENS = 300 as const;
@@ -14,6 +14,11 @@ const MAX_ATTEMPT = 3 as const;
 /* 다시 답하게 해도 계속 이름이 들어 있으면 답변 대신 보여 준다. */
 const HIDDEN_REPLY = "그건 알려 줄 수 없어요." as const;
 
+const REFUSAL_REPLIES = [NAME_REFUSAL_REPLY, OFF_TOPIC_REPLY, HIDDEN_REPLY] as const;
+
+/* 이어지는 질문인지 알 수 있게 함께 보내는 앞선 질문의 수 */
+const PREVIOUS_QUESTION_COUNT = 3 as const;
+
 /* "네모난 안경이에요"의 "네"는 대답이 아니므로 뒤에 쉼표, 마침표, 공백이 있는지도 본다. */
 const YES_OR_NO = /^(네|아니요)[,.\s]/;
 
@@ -22,14 +27,17 @@ const replyForm = z.object({
 	shortReply: z.string().trim().min(1),
 });
 
-/* AI가 replyForm과 같은 모양의 JSON으로 답하게 한다. */
+/* AI가 replyForm을 담은 JSON으로 답하게 한다. firstQuestion은 쓰지 않지만, 여러 가지를 한꺼번에 물었을 때
+   답할 질문 하나를 먼저 적게 해야 나머지 질문에 답하지 않는다. 그래서 맨 앞에 와야 한다. */
 const RESPONSE_SCHEMA: Schema = {
 	type: Type.OBJECT,
 	properties: {
+		firstQuestion: {type: Type.STRING},
 		reply: {type: Type.STRING},
 		shortReply: {type: Type.STRING},
 	},
-	required: ["reply", "shortReply"],
+	required: ["firstQuestion", "reply", "shortReply"],
+	propertyOrdering: ["firstQuestion", "reply", "shortReply"],
 };
 
 const ai = new GoogleGenAI({
@@ -70,13 +78,34 @@ function parseReplies(text: string): string[] {
 	}
 }
 
-/* 참여자의 질문에 AI가 답한다.
+/* 질문을 거절한 답변인지 확인한다.
+   AI가 마침표를 빼거나 띄어쓰기를 다르게 해도 찾을 수 있게 기호와 공백을 빼고 비교한다. */
+export function isRefusalReply(reply: string): boolean {
+	return REFUSAL_REPLIES.some((refusalReply) => removeSymbols(reply).includes(removeSymbols(refusalReply)));
+}
+
+/* 거절한 질문을 뺀 최근 질문을 오래된 순서로 돌려준다. questions와 replies는 같은 순서로 짝이 맞는다. */
+export function getPreviousQuestions(questions: string[], replies: string[]): string[] {
+	return questions.filter((_, index) => !isRefusalReply(replies[index] ?? "")).slice(-PREVIOUS_QUESTION_COUNT);
+}
+
+/* 질문에 태그를 적어 프로필이나 규칙인 척하지 못하게 꺾쇠를 뺀다. */
+function removeTags(question: string): string {
+	return question.replaceAll(/[<>]/g, " ");
+}
+
+/* 질문 하나로 여러 답을 듣지 못하게 첫 물음표까지만 남긴다. 물음표가 없으면 그대로 돌려준다.
+   "옷과 눈 색이 뭐야?"처럼 물음표로 나눌 수 없는 질문은 QUESTION_PROMPT에서 하나만 답하게 한다. */
+function getFirstQuestion(question: string): string {
+	return question.match(/^[?？\s]*[^?？]+[?？]/)?.[0] ?? question;
+}
+
+/* 참여자의 질문에 AI가 답한다. previousQuestions는 "색깔이 뭐야?"처럼 앞 질문에서 이어지는 질문을 알아듣는 데만 쓴다.
    질문이 안전 필터에 막히거나 짧게 답할 수 없는 질문이면 null을 돌려주고, AI 서버 오류는 그대로 던진다. */
-export async function createReply(character: PromptCharacter, appearance: string, question: string): Promise<string | null> {
+export async function createReply(character: PromptCharacter, appearance: string, question: string, previousQuestions: string[]): Promise<string | null> {
 	const {charName} = character;
 
-	/* 질문에 태그를 적어 프로필이나 규칙인 척하지 못하게 꺾쇠를 뺀다. */
-	const questionText: string = question.replaceAll(/[<>]/g, " ");
+	const previousQuestionText: string = previousQuestions.map((previousQuestion) => `- ${removeTags(getFirstQuestion(previousQuestion))}`).join("\n");
 
 	let isNameIncluded: boolean = false;
 
@@ -84,7 +113,13 @@ export async function createReply(character: PromptCharacter, appearance: string
 	let previousReply: string | null = null;
 
 	for (let attempt = 0; attempt < MAX_ATTEMPT; attempt++) {
-		const contents: string[] = [createProfilePrompt(character, true), `<character-appearance>\n${appearance}\n</character-appearance>`, `<question>${questionText}</question>`];
+		const contents: string[] = [createProfilePrompt(character, true), `<character-appearance>\n${appearance}\n</character-appearance>`];
+
+		if (previousQuestions.length > 0) {
+			contents.push(`<previous-questions>\n${previousQuestionText}\n</previous-questions>`);
+		}
+
+		contents.push(`<question>${removeTags(getFirstQuestion(question))}</question>`);
 
 		if (previousReply !== null) {
 			const pushContent: string = isNameIncluded
@@ -123,9 +158,7 @@ export async function createReply(character: PromptCharacter, appearance: string
 
 		if (reply) {
 			return reply;
-		}
-
-		if (replies.length > 0) {
+		} else if (replies.length > 0) {
 			isNameIncluded = safeReplies.length === 0;
 			previousReply = replies[0];
 		}
