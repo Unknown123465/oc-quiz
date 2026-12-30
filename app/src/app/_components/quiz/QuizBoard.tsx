@@ -9,6 +9,7 @@ import LastQuestion from "./LastQuestion";
 import QuestionForm from "./QuestionForm";
 import QuestionListDialog from "./QuestionListDialog";
 import type {QuestionRecord, QuizHint} from "./types";
+import {getCountText} from "@/app/_components/home/QuizTitle";
 import {ActionButton} from "@/components/ui/button";
 import type {QuizMode} from "@/constants";
 
@@ -17,6 +18,8 @@ type QuizDialogType = "questions" | "hint";
 interface QuizBoardProps {
 	mode: QuizMode;
 	id: string;
+	/** 게임을 시작할 때 정한 질문 횟수. 제목의 이스터에그에 쓴다. */
+	questionLimit: number;
 	remainingQuestion: number;
 	questions: QuestionRecord[];
 	/** 힌트 기능을 만들기 전이라 아직 넘기지 않는다. 없으면 힌트 버튼을 누를 수 없다. */
@@ -25,7 +28,7 @@ interface QuizBoardProps {
 	candidates?: readonly string[];
 }
 
-export default function QuizBoard({mode, id, remainingQuestion, questions, hint, candidates}: QuizBoardProps) {
+export default function QuizBoard({mode, id, questionLimit, remainingQuestion, questions, hint, candidates}: QuizBoardProps) {
 	const [isAnswering, setIsAnswering] = useState<boolean>(false);
 	const [openDialog, setOpenDialog] = useState<QuizDialogType | null>(null);
 
@@ -53,10 +56,27 @@ export default function QuizBoard({mode, id, remainingQuestion, questions, hint,
 
 	const questionText: string = remainingQuestion > 0 ? `${remainingQuestion}번 질문할 수 있어요` : "질문을 모두 썼어요. 정답을 외쳐 보세요!";
 
+	/* 이스터에그: 질문 횟수가 20번이 아니면 메인 페이지처럼 "스무"에 취소선을 긋고 정한 횟수를 위에 적는다. */
+	const countText: string | null = getCountText(questionLimit);
+
+	let title = <h1>스무고개 시작!</h1>;
+
+	if (countText !== null) {
+		title = (
+			<h1 aria-label={`${countText}고개 시작!`}>
+				<span className={styles.canceled}>
+					<span className={styles.count}>{countText}</span>
+					스무
+				</span>
+				고개 시작!
+			</h1>
+		);
+	}
+
 	return (
 		<main className={styles.main}>
 			<div className={styles.title}>
-				<h1>스무고개 시작!</h1>
+				{title}
 
 				<p>{isAnswering ? "캐릭터의 이름은?!" : questionText}</p>
 			</div>

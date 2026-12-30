@@ -11,7 +11,7 @@ const TITLE_COUNT = 20 as const;
 
 /* 질문 횟수가 20이면 null을 돌려준다.
    아직 불러오지 못했거나 입력 중이라 범위를 벗어난 값일 때도 원래 제목을 보여 준다. */
-function getCountText(questionLimit: number | null): string | null {
+export function getCountText(questionLimit: number | null): string | null {
 	const {min, max} = QUIZ_SETTING_RANGE.questionLimit;
 
 	if (questionLimit === null || questionLimit === TITLE_COUNT || questionLimit < min || questionLimit > max) {

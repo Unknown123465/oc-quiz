@@ -33,6 +33,7 @@ export default async function QuizPage({mode, id}: QuizPageProps) {
 		<QuizBoard
 			mode={mode}
 			id={id}
+			questionLimit={game.questionLimit}
 			remainingQuestion={game.questionLimit - game.questionCount}
 			questions={questions}
 			candidates={mode === "random" ? toStringArray(game.candidates) : undefined}

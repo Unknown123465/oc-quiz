@@ -1,11 +1,11 @@
 "use client";
 
-import {useId} from "react";
+import {useId, type KeyboardEvent} from "react";
 import {unstable_rethrow} from "next/navigation";
-import {useForm} from "react-hook-form";
+import {useForm, useWatch} from "react-hook-form";
 import styles from "./QuizForm.module.css";
 import {questionSubmit} from "@/actions/question/questionSubmit";
-import {QUESTION_MAX_LENGTH, questionForm} from "@/app/validator";
+import {QUESTION_MAX_LENGTH, blankRegex, questionForm} from "@/app/validator";
 import {ActionButton, SubmitButton} from "@/components/ui/button";
 import {Textarea} from "@/components/ui/textarea";
 import type {QuizMode} from "@/constants";
@@ -26,17 +26,33 @@ const REQUEST_FAILURE_MESSAGE = "질문을 보내지 못했어요. 인터넷 연
 
 export default function QuestionForm({mode, id, canQuestion, onAnswerClick}: QuestionFormProps) {
 	const errorId: string = useId();
+	const countId: string = useId();
+
 	const {
 		control,
 		formState: {isSubmitting, errors},
 		handleSubmit,
 		reset,
 		setError,
+		clearErrors,
 	} = useForm<QuestionFormValues>({
+		mode: "onChange",
 		defaultValues: {
 			question: "",
 		},
 	});
+
+	const question: string = useWatch({control, name: "question"});
+
+	/* 검사할 때와 같게 앞뒤 공백을 빼고 센다. */
+	const questionLength: number = question.replaceAll(blankRegex, "").length;
+
+	/* 입력하는 동안에는 글자 수가 넘었는지만 알린다. 비어 있는지는 보낼 때 확인한다. */
+	const checkLength = (value: string): string | true => {
+		const check = questionForm.safeParse(value);
+
+		return check.success || value.replaceAll(blankRegex, "") === "" ? true : check.error.issues[0].message;
+	};
 
 	const onSubmit = async ({question}: QuestionFormValues) => {
 		try {
@@ -45,6 +61,8 @@ export default function QuestionForm({mode, id, canQuestion, onAnswerClick}: Que
 			if (!check.success) {
 				throw new Error(check.error.issues[0].message, {cause: true});
 			}
+
+			clearErrors("question");
 
 			const result = await questionSubmit(mode, id, check.data);
 
@@ -62,6 +80,22 @@ export default function QuestionForm({mode, id, canQuestion, onAnswerClick}: Que
 		}
 	};
 
+	/* 엔터는 질문을 보내고, Shift + 엔터는 줄을 바꾼다.
+	   한글을 조합하는 중에 누른 엔터는 글자를 완성하는 것이므로 보내지 않는다. */
+	const submitWithEnter = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+		const {key, shiftKey, nativeEvent, currentTarget} = e;
+
+		if (key !== "Enter" || shiftKey || nativeEvent.isComposing) {
+			return;
+		}
+
+		e.preventDefault();
+
+		if (!isSubmitting && canQuestion) {
+			currentTarget.form?.requestSubmit();
+		}
+	};
+
 	return (
 		<form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
 			<Textarea
@@ -71,14 +105,21 @@ export default function QuestionForm({mode, id, canQuestion, onAnswerClick}: Que
 				ariaLabelOnly
 				placeholder={canQuestion ? "질문을 입력해 주세요" : "질문을 모두 썼어요"}
 				height={180}
-				maxLength={QUESTION_MAX_LENGTH}
+				rules={{validate: checkLength}}
+				onKeyDown={submitWithEnter}
 				readOnly={isSubmitting || !canQuestion}
-				describedBy={errors.question && errorId}
+				describedBy={errors.question ? `${errorId} ${countId}` : countId}
 			/>
 
-			<p id={errorId} className={styles.error_message} role="alert">
-				{errors.question?.message}
-			</p>
+			<div className={styles.message}>
+				<p id={errorId} className={styles.error_message} role="alert">
+					{errors.question?.message}
+				</p>
+
+				<p id={countId} className={`${styles.count} ${questionLength > QUESTION_MAX_LENGTH ? styles.over : ""}`}>
+					{questionLength} / {QUESTION_MAX_LENGTH}자
+				</p>
+			</div>
 
 			<div className={styles.buttons}>
 				<SubmitButton className={styles.button} disabled={isSubmitting || !canQuestion}>
