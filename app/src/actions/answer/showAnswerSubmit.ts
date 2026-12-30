@@ -34,12 +34,12 @@ export async function showAnswerSubmit(mode: QuizMode, id: string): Promise<Show
 		/* 아직 정답을 외치지 않은 게임은 결과 화면이 없으므로 정답도 보여 주지 않는다. */
 		if (game !== null && game.lastAnswer !== null) {
 			await db.quizGame.updateMany({
+				data: {
+					status: "failure",
+				},
 				where: {
 					publicId: game.publicId,
 					status: "progress",
-				},
-				data: {
-					status: "failure",
 				},
 			});
 
@@ -61,5 +61,5 @@ export async function showAnswerSubmit(mode: QuizMode, id: string): Promise<Show
 		};
 	}
 
-	redirect("/");
+	redirect("/", "replace");
 }

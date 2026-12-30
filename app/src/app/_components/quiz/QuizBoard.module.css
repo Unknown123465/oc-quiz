@@ -54,6 +54,17 @@
 			color: var(--muted);
 			font-size: 18px;
 			font-weight: 700;
+
+			&:nth-of-type(n + 2) {
+				margin-top: 8px;
+				font-size: 0.97em;
+				font-weight: 500;
+			}
+			
+			&.warning {
+				color: var(--danger);
+				font-weight: 700;
+			}
 		}
 	}
 

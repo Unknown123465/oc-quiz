@@ -21,6 +21,8 @@ interface QuizBoardProps {
 	/** 게임을 시작할 때 정한 질문 횟수. 제목의 이스터에그에 쓴다. */
 	questionLimit: number;
 	remainingQuestion: number;
+	remainingAnswer: number;
+	lowRemainingAnswer: boolean;
 	questions: QuestionRecord[];
 	/** 힌트 기능을 만들기 전이라 아직 넘기지 않는다. 없으면 힌트 버튼을 누를 수 없다. */
 	hint?: QuizHint;
@@ -28,7 +30,7 @@ interface QuizBoardProps {
 	candidates?: readonly string[];
 }
 
-export default function QuizBoard({mode, id, questionLimit, remainingQuestion, questions, hint, candidates}: QuizBoardProps) {
+export default function QuizBoard({mode, id, questionLimit, remainingQuestion, remainingAnswer, lowRemainingAnswer, questions, hint, candidates}: QuizBoardProps) {
 	const [isAnswering, setIsAnswering] = useState<boolean>(false);
 	const [openDialog, setOpenDialog] = useState<QuizDialogType | null>(null);
 
@@ -61,7 +63,9 @@ export default function QuizBoard({mode, id, questionLimit, remainingQuestion, q
 
 	let title = <h1>스무고개 시작!</h1>;
 
-	if (countText !== null) {
+	if (isAnswering) {
+		title = <h1>정답! 두근두근...</h1>;
+	} else if (countText !== null) {
 		title = (
 			<h1 aria-label={`${countText}고개 시작!`}>
 				<span className={styles.canceled}>
@@ -79,6 +83,8 @@ export default function QuizBoard({mode, id, questionLimit, remainingQuestion, q
 				{title}
 
 				<p>{isAnswering ? "캐릭터의 이름은?!" : questionText}</p>
+
+				{isAnswering && mode === "code" ? <p className={lowRemainingAnswer ? styles.warning : undefined}>남은 횟수: {remainingAnswer}회</p> : null}
 			</div>
 
 			<div className={styles.board}>

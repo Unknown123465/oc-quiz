@@ -17,7 +17,7 @@ export default async function ResultPage({mode, id}: ResultPageProps) {
 	const game = await loadQuizGame(mode, id);
 
 	if (game === null) {
-		redirect("/");
+		redirect("/", "replace");
 	}
 
 	const {status, lastAnswer, answerLimit, answerCount, questionLimit, questionCount, character} = game;
@@ -27,7 +27,7 @@ export default async function ResultPage({mode, id}: ResultPageProps) {
 
 	/* 아직 정답을 외치지 않았으면 보여 줄 결과가 없다. */
 	if (lastAnswer === null) {
-		redirect(getQuizPath(mode, id));
+		redirect(getQuizPath(mode, id), "replace");
 	}
 
 	if (status === "success") {

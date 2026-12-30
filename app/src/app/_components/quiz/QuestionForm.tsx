@@ -1,6 +1,6 @@
 "use client";
 
-import {useId, type KeyboardEvent} from "react";
+import {useEffect, useId, useRef, type KeyboardEvent} from "react";
 import {unstable_rethrow} from "next/navigation";
 import {useForm, useWatch} from "react-hook-form";
 import styles from "./QuizForm.module.css";
@@ -44,8 +44,22 @@ export default function QuestionForm({mode, id, canQuestion, onAnswerClick}: Que
 
 	const question: string = useWatch({control, name: "question"});
 
+	const textareaRef = useRef<HTMLTextAreaElement>(null);
 	/* 검사할 때와 같게 앞뒤 공백을 빼고 센다. */
 	const questionLength: number = question.replaceAll(blankRegex, "").length;
+
+	useEffect(() => {
+		const tag = textareaRef.current;
+
+		if (tag !== null) {
+			tag.style.height = "auto";
+
+			const {clientHeight, offsetHeight, scrollHeight} = tag;
+			const height: number = scrollHeight + offsetHeight - clientHeight;
+
+			tag.style.height = `${height}px`;
+		}
+	}, [question]);
 
 	/* 입력하는 동안에는 글자 수가 넘었는지만 알린다. 비어 있는지는 보낼 때 확인한다. */
 	const checkLength = (value: string): string | true => {
@@ -85,7 +99,7 @@ export default function QuestionForm({mode, id, canQuestion, onAnswerClick}: Que
 	const submitWithEnter = (e: KeyboardEvent<HTMLTextAreaElement>) => {
 		const {key, shiftKey, nativeEvent, currentTarget} = e;
 
-		if (key !== "Enter" || shiftKey || nativeEvent.isComposing) {
+		if (key !== "Enter" || shiftKey || nativeEvent.isComposing || window.matchMedia("(pointer: coarse)").matches) {
 			return;
 		}
 
@@ -104,8 +118,9 @@ export default function QuestionForm({mode, id, canQuestion, onAnswerClick}: Que
 				label="질문"
 				ariaLabelOnly
 				placeholder={canQuestion ? "질문을 입력해 주세요" : "질문을 모두 썼어요"}
-				height={180}
+				style={{minHeight: "calc(2lh + 15px * 2)", maxHeight: "calc(7lh + 15px * 2)"}}
 				rules={{validate: checkLength}}
+				ref={textareaRef}
 				onKeyDown={submitWithEnter}
 				readOnly={isSubmitting || !canQuestion}
 				describedBy={errors.question ? `${errorId} ${countId}` : countId}

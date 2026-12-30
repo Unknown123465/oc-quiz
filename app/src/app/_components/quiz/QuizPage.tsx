@@ -1,7 +1,7 @@
 import {redirect} from "next/navigation";
 import QuizBoard from "./QuizBoard";
 import type {QuestionRecord} from "./types";
-import {loadQuizGame, toStringArray} from "@/app/quizGame";
+import {hasExtraChance, loadQuizGame, toStringArray} from "@/app/quizGame";
 import {getQuizPath, type QuizMode} from "@/constants";
 
 interface QuizPageProps {
@@ -29,12 +29,18 @@ export default async function QuizPage({mode, id}: QuizPageProps) {
 		answer: replies[index],
 	}));
 
+	const remainingQuestion: number = game.questionLimit - game.questionCount;
+	const remainingAnswer: number = hasExtraChance(game) ? 1 : game.answerLimit - game.answerCount;
+	const lowRemainingAnswer: boolean = Math.ceil(game.answerLimit / 4) >= remainingAnswer;
+
 	return (
 		<QuizBoard
 			mode={mode}
 			id={id}
 			questionLimit={game.questionLimit}
-			remainingQuestion={game.questionLimit - game.questionCount}
+			remainingQuestion={remainingQuestion}
+			remainingAnswer={remainingAnswer}
+			lowRemainingAnswer={lowRemainingAnswer}
 			questions={questions}
 			candidates={mode === "random" ? toStringArray(game.candidates) : undefined}
 		/>

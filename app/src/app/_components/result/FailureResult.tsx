@@ -81,7 +81,7 @@ export default function FailureResult({mode, id, questionLimit, questionCount, i
 		<main className={styles.main}>
 			<h1>{closeType !== null ? CLOSE_MESSAGE[closeType] : `아쉽게도 ${josa(answer, "이/가")} 아니었어요...`}</h1>
 
-			<p>{hasExtraChance ? "한 번 더 맞힐 수 있어요" : `남은 횟수 ${remainingAnswer}회`}</p>
+			{mode === "code" ? <p>{hasExtraChance ? "한 번 더 맞힐 수 있어요" : `남은 횟수 ${remainingAnswer}회`}</p> : null}
 
 			<div className={styles.buttons}>
 				{canRetry ? (
@@ -94,7 +94,11 @@ export default function FailureResult({mode, id, questionLimit, questionCount, i
 					{isPending ? "확인하고 있어요" : "정답 보기"}
 				</ActionButton>
 
-				<TryAnotherButton mode={mode} id={id} questionLimit={questionLimit} className={styles.button} confirm={canRetry} />
+				<TryAnotherButton mode={mode} id={id} questionLimit={questionLimit} className={styles.button} confirm={canRetry} setErrorMessage={setErrorMessage} />
+
+				<LinkButton href="/" styleType="simple" className={`${styles.button} ${styles.last}`}>
+					메인 페이지로
+				</LinkButton>
 			</div>
 
 			<p className={styles.error_message} role="alert">

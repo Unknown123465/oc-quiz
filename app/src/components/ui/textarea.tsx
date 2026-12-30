@@ -85,7 +85,7 @@ export function Textarea<K extends FieldValues>({
 				aria-invalid={fieldState.invalid}
 				aria-describedby={describedBy}
 				aria-required={required}
-				style={{height, padding, borderRadius, maxHeight: style?.maxHeight}}
+				style={{height, padding, borderRadius, maxHeight: style?.maxHeight, ...style}}
 				placeholder={placeholder}
 				onKeyDown={onKeyDown}
 			/>

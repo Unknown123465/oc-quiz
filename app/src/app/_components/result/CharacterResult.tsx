@@ -67,6 +67,8 @@ function getPlayRecord({questionCount, answerCount, isHintUsed, isCorrect}: Play
 export default function CharacterResult({mode, id, questionLimit, questionCount, answerCount, isHintUsed, isCorrect, characterName, characterColor, profileUuid}: CharacterResultProps) {
 	const [isImageError, setIsImageError] = useState<boolean>(false);
 
+	const [errorMessage, setErrorMessage] = useState<string>("");
+
 	const playRecord: PlayRecord = {questionCount, answerCount, isHintUsed, isCorrect};
 
 	return (
@@ -99,8 +101,12 @@ export default function CharacterResult({mode, id, questionLimit, questionCount,
 					{characterName} 자세히 알아보기
 				</LinkButton>
 
-				<TryAnotherButton mode={mode} id={id} questionLimit={questionLimit} className={styles.button} />
+				<TryAnotherButton mode={mode} id={id} questionLimit={questionLimit} className={styles.button} setErrorMessage={setErrorMessage} />
 			</div>
+
+			<p className={styles.error_message} role="alert">
+				{errorMessage}
+			</p>
 		</main>
 	);
 }

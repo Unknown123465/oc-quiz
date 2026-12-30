@@ -80,6 +80,18 @@
 		}
 	}
 
+	& .error_message {
+		width: 90vw;
+		max-width: 455px;
+		margin: 12px auto 0;
+		color: var(--error-text);
+		font-size: 13px;
+		font-weight: 600;
+		word-break: keep-all;
+		text-wrap: balance;
+		text-align: center;
+		overflow-wrap: anywhere;
+	}
 }
 
 @media (width >= 768px) {

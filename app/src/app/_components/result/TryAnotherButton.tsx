@@ -1,6 +1,6 @@
 "use client";
 
-import {useState, useTransition} from "react";
+import {type Dispatch, type SetStateAction, useTransition} from "react";
 import {unstable_rethrow, useRouter} from "next/navigation";
 import styles from "./TryAnotherButton.module.css";
 import {startRandomSubmit} from "@/actions/start/startRandomSubmit";
@@ -16,18 +16,18 @@ interface TryAnotherButtonProps {
 	questionLimit: number;
 	className?: string;
 	confirm?: boolean;
+	setErrorMessage: Dispatch<SetStateAction<string>>;
 }
 
 /* 서버 액션의 응답을 받지 못했을 때(인터넷 끊김, 서버 중단 등) 보여 준다. */
 const REQUEST_FAILURE_MESSAGE = "퀴즈를 시작하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요." as const;
 
 /* 랜덤은 바로 새 게임을 시작하고, 캐릭터 코드는 다른 코드를 입력할 수 있는 메인 페이지로 이동한다. */
-export default function TryAnotherButton({mode, id, questionLimit, className, confirm = false}: TryAnotherButtonProps) {
+export default function TryAnotherButton({mode, id, questionLimit, className, confirm = false, setErrorMessage}: TryAnotherButtonProps) {
 	const router = useRouter();
 
 	const {start, component} = useConfirm({confirmLabel: "이동하기"});
 
-	const [errorMessage, setErrorMessage] = useState<string>("");
 	const [isPending, startTransition] = useTransition();
 
 	const tryAnother = async () => {
@@ -76,10 +76,6 @@ export default function TryAnotherButton({mode, id, questionLimit, className, co
 			<ActionButton className={className} disabled={isPending} onClick={startRandom}>
 				{isPending ? "캐릭터를 고르고 있어요" : "다른 캐릭터로 시도"}
 			</ActionButton>
-
-			<p className={styles.error_message} role="alert">
-				{errorMessage}
-			</p>
 		</div>
 	);
 }
