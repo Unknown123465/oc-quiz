@@ -6,16 +6,18 @@ import {josa} from "es-hangul";
 import CharacterResult from "./CharacterResult";
 import styles from "./FailureResult.module.css";
 import TryAnotherButton from "./TryAnotherButton";
-import ConfirmDialog from "@/app/_components/quiz/ConfirmDialog";
 import type {CloseType} from "@/app/compareName";
 import {type AnswerCharacter, showAnswerSubmit} from "@/actions/answer/showAnswerSubmit";
 import {ActionButton, LinkButton} from "@/components/ui/button";
 import {getQuizPath, type QuizMode} from "@/constants";
+import useConfirm from "@/hooks/useConfirm";
 
 interface FailureResultProps {
 	mode: QuizMode;
 	id: string;
 	questionLimit: number;
+	questionCount: number;
+	isHintUsed: boolean;
 	/** 참여자가 외친 이름. 정답 이름을 넘기면 안 된다. */
 	answer: string;
 	/** 정답과 얼마나 비슷했는지. 비슷하지 않으면 null */
@@ -33,16 +35,26 @@ const CLOSE_MESSAGE = {
 /* 서버 액션의 응답을 받지 못했을 때(인터넷 끊김, 서버 중단 등) 보여 준다. */
 const REQUEST_FAILURE_MESSAGE = "정답을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요." as const;
 
-export default function FailureResult({mode, id, questionLimit, answer, closeType, remainingAnswer, hasExtraChance}: FailureResultProps) {
+export default function FailureResult({mode, id, questionLimit, questionCount, isHintUsed, answer, closeType, remainingAnswer, hasExtraChance}: FailureResultProps) {
+	const {start, component} = useConfirm({confirmLabel: "정답 보기"});
+
 	const [character, setCharacter] = useState<AnswerCharacter | null>(null);
-	const [isConfirmOpen, setIsConfirmOpen] = useState<boolean>(false);
 	const [errorMessage, setErrorMessage] = useState<string>("");
 	const [isPending, startTransition] = useTransition();
 
 	const canRetry: boolean = remainingAnswer > 0 || hasExtraChance;
 
-	const showAnswer = () => {
+	const showAnswer = async () => {
 		setErrorMessage("");
+
+		/* 기회가 남아 있을 때는 정답을 보면 게임이 끝난다고 먼저 알린다. */
+		if (canRetry) {
+			const confirmResult = await start("정답 보기", "정답을 보면 더 이상 맞힐 수 없어요. 정답을 볼까요?");
+
+			if (!confirmResult) {
+				return;
+			}
+		}
 
 		startTransition(async () => {
 			try {
@@ -62,7 +74,7 @@ export default function FailureResult({mode, id, questionLimit, answer, closeTyp
 	};
 
 	if (character !== null) {
-		return <CharacterResult mode={mode} id={id} questionLimit={questionLimit} isCorrect={false} {...character} />;
+		return <CharacterResult mode={mode} id={id} questionLimit={questionLimit} questionCount={questionCount} isHintUsed={isHintUsed} isCorrect={false} {...character} />;
 	}
 
 	return (
@@ -78,31 +90,18 @@ export default function FailureResult({mode, id, questionLimit, answer, closeTyp
 					</LinkButton>
 				) : null}
 
-				{/* 기회가 남아 있을 때는 정답을 보면 게임이 끝난다고 먼저 알린다. */}
-				<ActionButton className={styles.button} disabled={isPending} ariaHasPopup={canRetry ? "dialog" : undefined} onClick={canRetry ? () => setIsConfirmOpen(true) : showAnswer}>
-					정답 보기
+				<ActionButton className={styles.button} disabled={isPending} ariaHasPopup={canRetry ? "dialog" : undefined} onClick={showAnswer}>
+					{isPending ? "확인하고 있어요" : "정답 보기"}
 				</ActionButton>
 
-				<TryAnotherButton mode={mode} id={id} questionLimit={questionLimit} className={styles.button} />
+				<TryAnotherButton mode={mode} id={id} questionLimit={questionLimit} className={styles.button} confirm={canRetry} />
 			</div>
 
-			{!canRetry ? (
-				<p className={styles.error_message} role="alert">
-					{errorMessage}
-				</p>
-			) : null}
+			<p className={styles.error_message} role="alert">
+				{errorMessage}
+			</p>
 
-			<ConfirmDialog
-				title="정답 보기"
-				confirmText="정답 보기"
-				open={isConfirmOpen}
-				isPending={isPending}
-				errorMessage={errorMessage}
-				onConfirm={showAnswer}
-				onClose={() => setIsConfirmOpen(false)}
-			>
-				정답을 보면 더 이상 맞힐 수 없어요. 정답을 볼까요?
-			</ConfirmDialog>
+			{component}
 		</main>
 	);
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import {type MouseEvent, type ReactNode, useEffect, useId, useRef} from "react";
+import {type MouseEvent, type ReactNode, type SyntheticEvent, useEffect, useId, useRef} from "react";
 import styles from "./QuizDialog.module.css";
 import {useScrollLock} from "@/hooks/useScrollLock";
 
@@ -29,6 +29,13 @@ export default function QuizDialog({title, children, isCompact = false, open, on
 		}
 	}, [open]);
 
+	/* 브라우저가 close 이벤트를 늦게 보내는 경우가 있다. 그사이 모달을 다시 열었으면 앞서 닫힌 것이므로 무시한다. */
+	const handleClose = (e: SyntheticEvent<HTMLDialogElement>) => {
+		if (!e.currentTarget.open) {
+			onClose();
+		}
+	};
+
 	/* 안쪽 내용이 아니라 dialog 자신이 눌렸으면 바깥 배경을 누른 것이다. */
 	const backdropClick = (e: MouseEvent<HTMLDialogElement>) => {
 		if (e.target === e.currentTarget) {
@@ -37,7 +44,7 @@ export default function QuizDialog({title, children, isCompact = false, open, on
 	};
 
 	return (
-		<dialog className={`${styles.dialog} ${isCompact ? styles.compact : ""}`} aria-labelledby={titleId} ref={dialogRef} onClose={onClose} onClick={backdropClick}>
+		<dialog className={`${styles.dialog} ${isCompact ? styles.compact : ""}`} aria-labelledby={titleId} ref={dialogRef} onClose={handleClose} onClick={backdropClick}>
 			<div className={styles.head}>
 				<h2 id={titleId}>{title}</h2>
 

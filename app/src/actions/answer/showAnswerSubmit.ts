@@ -8,6 +8,7 @@ import {binToUuid} from "@/prisma/uuid";
 
 export interface AnswerCharacter {
 	characterName: string;
+	characterColor: string;
 	profileUuid: string;
 }
 
@@ -46,6 +47,7 @@ export async function showAnswerSubmit(mode: QuizMode, id: string): Promise<Show
 				success: true,
 				result: {
 					characterName: game.character.charName,
+					characterColor: game.character.charColor,
 					profileUuid: binToUuid(game.charPublicLink),
 				},
 			};

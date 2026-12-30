@@ -20,7 +20,10 @@ export default async function ResultPage({mode, id}: ResultPageProps) {
 		redirect("/");
 	}
 
-	const {status, lastAnswer, answerLimit, answerCount, questionLimit, character} = game;
+	const {status, lastAnswer, answerLimit, answerCount, questionLimit, questionCount, character} = game;
+
+	/* 힌트 기능이 아직 없어 사용한 게임도 없다. 기능을 만들면 저장된 값으로 바꾼다. */
+	const isHintUsed: boolean = false;
 
 	/* 아직 정답을 외치지 않았으면 보여 줄 결과가 없다. */
 	if (lastAnswer === null) {
@@ -28,7 +31,20 @@ export default async function ResultPage({mode, id}: ResultPageProps) {
 	}
 
 	if (status === "success") {
-		return <CharacterResult mode={mode} id={id} questionLimit={questionLimit} isCorrect characterName={character.charName} profileUuid={binToUuid(game.charPublicLink)} />;
+		return (
+			<CharacterResult
+				mode={mode}
+				id={id}
+				questionLimit={questionLimit}
+				questionCount={questionCount}
+				answerCount={answerLimit >= 2 ? answerCount : undefined}
+				isHintUsed={isHintUsed}
+				isCorrect
+				characterName={character.charName}
+				characterColor={character.charColor}
+				profileUuid={binToUuid(game.charPublicLink)}
+			/>
+		);
 	}
 
 	return (
@@ -36,6 +52,8 @@ export default async function ResultPage({mode, id}: ResultPageProps) {
 			mode={mode}
 			id={id}
 			questionLimit={questionLimit}
+			questionCount={questionCount}
+			isHintUsed={isHintUsed}
 			answer={lastAnswer}
 			closeType={mode === "code" ? getCloseType(character.charName, lastAnswer) : null}
 			remainingAnswer={status === "progress" ? answerLimit - answerCount : 0}
