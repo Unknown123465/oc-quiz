@@ -838,50 +838,53 @@ export type QuizGameInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
 }
 
 export type $QuizGamePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  name: "QuizGame"
-  objects: {
-    character: Prisma.$CharacterPayload<ExtArgs>
-  }
-  scalars: runtime.Types.Extensions.GetPayloadResult<{
-    gameId: bigint
-    publicId: runtime.Bytes
-    charPublicLink: runtime.Bytes
-    /**
-     * random, code 중 하나
-     */
-    mode: string
-    /**
-     * progress, success, failure 중 하나
-     */
-    status: string
-    questionLimit: number
-    answerLimit: number
-    questionCount: number
-    answerCount: number
-    /**
-     * 봐준 재시도를 썼는지(1 사용, 0 사용 안 함)
-     */
-    retryUsed: number
-    /**
-     * 랜덤 게임의 후보 이름 4개(정답 1개, AI가 판마다 만든 이름 3개). 섞은 순서대로 넣는다. 캐릭터 코드로 시작한 게임은 null이다.
-     */
-    candidates: runtime.JsonValue | null
-    /**
-     * 참여자가 한 질문들(string[], 하나에 100자 이하). 순서대로 넣고, 아직 질문이 없으면 null이다.
-     */
-    questions: runtime.JsonValue | null
-    /**
-     * 질문에 대한 AI의 답변들(string[], 하나에 20자 이하). questions와 같은 순서로 짝을 맞춘다. 정답을 외친 횟수인 answerCount와는 상관없다.
-     */
-    replies: runtime.JsonValue | null
-    /**
-     * 참여자가 마지막으로 외친 이름(20자 이하). 아직 정답을 외치지 않았으면 null이다.
-     */
-    lastAnswer: string | null
-    createdAt: Date
-  }, ExtArgs["result"]["quizGame"]>
-  composites: {}
-}
+	name: "QuizGame";
+	objects: {
+		character: Prisma.$CharacterPayload<ExtArgs>;
+	};
+	scalars: runtime.Types.Extensions.GetPayloadResult<
+		{
+			gameId: bigint;
+			publicId: runtime.Bytes;
+			charPublicLink: runtime.Bytes;
+			/**
+			 * random, code 중 하나
+			 */
+			mode: string;
+			/**
+			 * progress, success, failure 중 하나
+			 */
+			status: string;
+			questionLimit: number;
+			answerLimit: number;
+			questionCount: number;
+			answerCount: number;
+			/**
+			 * 봐준 재시도를 썼는지(1 사용, 0 사용 안 함)
+			 */
+			retryUsed: number;
+			/**
+			 * 랜덤 게임의 후보 이름 4개(정답 1개, AI가 판마다 만든 이름 3개). 섞은 순서대로 넣는다. 캐릭터 코드로 시작한 게임은 null이다.
+			 */
+			candidates: runtime.JsonValue | null;
+			/**
+			 * 참여자가 한 질문들(string[], 하나에 30자 이하). 순서대로 넣고, 아직 질문이 없으면 null이다.
+			 */
+			questions: runtime.JsonValue | null;
+			/**
+			 * 질문에 대한 AI의 답변들(string[], 하나에 20자 이하). questions와 같은 순서로 짝을 맞춘다. 정답을 외친 횟수인 answerCount와는 상관없다.
+			 */
+			replies: runtime.JsonValue | null;
+			/**
+			 * 참여자가 마지막으로 외친 이름(20자 이하). 아직 정답을 외치지 않았으면 null이다.
+			 */
+			lastAnswer: string | null;
+			createdAt: Date;
+		},
+		ExtArgs["result"]["quizGame"]
+	>;
+	composites: {};
+};
 
 export type QuizGameGetPayload<S extends boolean | null | undefined | QuizGameDefaultArgs> = runtime.Types.Result.GetResult<Prisma.$QuizGamePayload, S>
 

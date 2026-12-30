@@ -39,7 +39,7 @@ export const CHARACTER_NOT_FOUND = "해당되는 캐릭터가 없어요. 코드�
 
 export const quizModeForm = z.enum(["random", "code"]);
 
-export const QUESTION_MAX_LENGTH = 100 as const;
+export const QUESTION_MAX_LENGTH = 30 as const;
 export const REPLY_MAX_LENGTH = 30 as const;
 export const ANSWER_MAX_LENGTH = 20 as const;
 
