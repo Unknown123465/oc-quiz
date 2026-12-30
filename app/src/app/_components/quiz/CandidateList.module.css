@@ -1,5 +1,6 @@
 .candidates {
-	display: grid;
+	display: flex;
+	flex-direction: column;
 	gap: 28px;
 
 	& ul {
@@ -17,7 +18,22 @@
 		}
 	}
 
+	& .error_message {
+		margin: -14px 0 0;
+		color: var(--error-text);
+		font-size: 13px;
+		font-weight: 600;
+		text-align: center;
+		word-break: keep-all;
+
+		/* 문구가 없을 때 빈 간격이 생기지 않게 한다. role="alert"는 그대로 남아 있어야 해서 숨기지 않는다. */
+		&:empty {
+			margin-top: -28px;
+		}
+	}
+
 	& .back_button {
+		width: 100%;
 		max-width: 240px;
 		margin: 0 auto;
 	}

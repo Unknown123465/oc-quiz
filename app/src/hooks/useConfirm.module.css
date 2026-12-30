@@ -1,0 +1,20 @@
+.confirm {
+	/* 안내창을 넣은 화면의 p 스타일보다 우선하도록 클래스로 지정한다. */
+	& .description {
+		margin: 0;
+		color: var(--title-text);
+		font-size: 17px;
+		font-weight: 700;
+		line-height: 1.5;
+		text-align: center;
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+	}
+
+	& .buttons {
+		margin-top: 24px;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10px;
+	}
+}

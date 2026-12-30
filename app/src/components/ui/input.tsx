@@ -1,6 +1,7 @@
 "use client";
 
-import {useCallback, useId, useState, type CSSProperties} from "react";
+import {useCallback, useId, useState, type CSSProperties, type Ref} from "react";
+import {mergeRefs} from "./mergeRefs";
 import styles from "./styles.module.css";
 import {ControllerFieldState, ControllerRenderProps, type FieldValues, useController, type UseControllerProps} from "react-hook-form";
 
@@ -29,8 +30,12 @@ interface InputProps<K extends FieldValues> extends UseControllerProps<K> {
    낼지는 폼마다 다르므로 호출하는 쪽이 입력 아래에 직접 렌더하고,
    그 요소의 id를 describedBy로 넘겨 입력과 연결한다. */
 
+/* style의 minHeight, maxHeight는 입력 칸의 높이이므로 바깥 div에는 넣지 않는다.
+   바깥 div는 글자 크기와 줄 높이가 달라 lh 같은 단위가 다르게 계산되고, 입력 칸이 밖으로 넘칠 수 있다. */
+
 interface TextInputProps<K extends FieldValues> extends InputProps<K> {
 	placeholder?: string;
+	ref?: Ref<HTMLInputElement>;
 }
 
 export function TextInput<K extends FieldValues>({
@@ -53,6 +58,7 @@ export function TextInput<K extends FieldValues>({
 	maxLength,
 	placeholder,
 	spellCheck,
+	ref,
 	...fieldProps
 }: TextInputProps<K>) {
 	const {field, fieldState} = useController(fieldProps);
@@ -64,16 +70,17 @@ export function TextInput<K extends FieldValues>({
 	const isValid: boolean = fieldState.isTouched && !fieldState.invalid && field.value.trim();
 
 	return (
-		<div className={styles.field} style={{width, ...style}}>
+		<div className={styles.field} style={{width, ...style, minHeight: undefined, maxHeight: undefined}}>
 			{!ariaLabelOnly ? (
 				<label htmlFor={inputId}>
 					{label} {required ? <span className={styles.required}>*</span> : null}
 				</label>
 			) : null}
 
-			<div className={styles.box} style={{height}}>
+			<div className={styles.box} style={{height, minHeight: style?.minHeight, maxHeight: style?.maxHeight}}>
 				<input
 					{...field}
+					ref={mergeRefs(field.ref, ref)}
 					id={inputId}
 					type="text"
 					className={`${focusAnimation ? styles.focus_animation : ""} ${invalidStyle && fieldState.invalid ? styles.invalid : ""} ${validStyle && isValid ? styles.valid : ""}`}
@@ -134,14 +141,14 @@ export function TextInputWithField<K extends FieldValues>({
 	const isValid: boolean = fieldState.isTouched && !fieldState.invalid && field.value.trim();
 
 	return (
-		<div className={styles.field} style={{width, ...style}}>
+		<div className={styles.field} style={{width, ...style, minHeight: undefined, maxHeight: undefined}}>
 			{!ariaLabelOnly ? (
 				<label htmlFor={inputId}>
 					{label} {required ? <span className={styles.required}>*</span> : null}
 				</label>
 			) : null}
 
-			<div className={styles.box} style={{height}}>
+			<div className={styles.box} style={{height, minHeight: style?.minHeight, maxHeight: style?.maxHeight}}>
 				<input
 					{...field}
 					id={inputId}
@@ -185,6 +192,7 @@ export function PasswordInput<K extends FieldValues>({
 	required,
 	maxLength,
 	placeholder,
+	ref,
 	...fieldProps
 }: TextInputProps<K>) {
 	const {field, fieldState} = useController(fieldProps);
@@ -198,16 +206,17 @@ export function PasswordInput<K extends FieldValues>({
 	const isValid: boolean = fieldState.isTouched && !fieldState.invalid && field.value.trim();
 
 	return (
-		<div className={styles.field} style={{width, ...style}}>
+		<div className={styles.field} style={{width, ...style, minHeight: undefined, maxHeight: undefined}}>
 			{!ariaLabelOnly ? (
 				<label htmlFor={inputId}>
 					{label} {required ? <span className={styles.required}>*</span> : null}
 				</label>
 			) : null}
 
-			<div className={styles.box} style={{height}}>
+			<div className={styles.box} style={{height, minHeight: style?.minHeight, maxHeight: style?.maxHeight}}>
 				<input
 					{...field}
+					ref={mergeRefs(field.ref, ref)}
 					id={inputId}
 					type={show ? "text" : "password"}
 					className={`${styles.has_action} ${focusAnimation ? styles.focus_animation : ""} ${invalidStyle && fieldState.invalid ? styles.invalid : ""} ${validStyle && isValid ? styles.valid : ""}`}

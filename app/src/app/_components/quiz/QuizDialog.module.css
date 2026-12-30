@@ -12,6 +12,11 @@
 	box-shadow: var(--shadow-2);
 	overflow: hidden;
 
+	&.compact {
+		max-width: 420px;
+		height: fit-content;
+	}
+
 	/* 닫혀 있을 때도 보이지 않게 display는 열렸을 때만 정한다. */
 	&[open] {
 		display: flex;

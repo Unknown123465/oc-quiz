@@ -118,6 +118,7 @@ export const QuizGameScalarFieldEnum = {
   candidates: 'candidates',
   questions: 'questions',
   replies: 'replies',
+  lastAnswer: 'lastAnswer',
   createdAt: 'createdAt'
 } as const
 
@@ -202,7 +203,8 @@ export type CharacterOrderByRelevanceFieldEnum = (typeof CharacterOrderByRelevan
 
 export const QuizGameOrderByRelevanceFieldEnum = {
   mode: 'mode',
-  status: 'status'
+  status: 'status',
+  lastAnswer: 'lastAnswer'
 } as const
 
 export type QuizGameOrderByRelevanceFieldEnum = (typeof QuizGameOrderByRelevanceFieldEnum)[keyof typeof QuizGameOrderByRelevanceFieldEnum]

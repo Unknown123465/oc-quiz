@@ -14,6 +14,39 @@
 			font-weight: 900;
 			line-height: 1.15;
 			letter-spacing: -0.07em;
+
+			& .canceled {
+				position: relative;
+				color: var(--personal-text-light);
+
+				/* "스무"를 기준으로 가운데에 두어 화면 너비가 바뀌어도 취소선과 어긋나지 않는다.
+				   횟수가 있어도 제목의 위치가 그대로이도록 제목 위에 띄운다. */
+				& .count {
+					position: absolute;
+					left: 50%;
+					bottom: 95%;
+					color: var(--title-text);
+					font-size: min(35px, 0.65em);
+					font-weight: 700;
+					letter-spacing: -0.04em;
+					white-space: nowrap;
+					transform: translateX(-50%);
+				}
+
+				/* 메인 페이지의 제목과 같은 모양의 취소선 */
+				&::after {
+					--top-break: 30%;
+					--bottom-break: 72%;
+					height: 0.31em;
+					position: absolute;
+					top: 50%;
+					left: -0.04em;
+					right: -0.04em;
+					background: linear-gradient(to bottom, var(--personal) 0%, var(--personal) var(--top-break), var(--personal-bright) var(--top-break), var(--personal-bright) var(--bottom-break), var(--personal) var(--bottom-break));
+					transform: translateY(-50%);
+					content: "";
+				}
+			}
 		}
 
 		& p {
@@ -21,6 +54,17 @@
 			color: var(--muted);
 			font-size: 18px;
 			font-weight: 700;
+
+			&:nth-of-type(n + 2) {
+				margin-top: 8px;
+				font-size: 0.97em;
+				font-weight: 500;
+			}
+			
+			&.warning {
+				color: var(--danger);
+				font-weight: 700;
+			}
 		}
 	}
 
@@ -86,7 +130,7 @@
 @media (width < 768px) {
 	.main {
 		width: calc(100% - 28px);
-		padding: 36px 0 60px;
+		padding: 48px 0 60px;
 
 		& .title p {
 			margin-top: 12px;

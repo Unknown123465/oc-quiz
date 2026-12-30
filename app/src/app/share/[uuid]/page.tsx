@@ -1,6 +1,5 @@
 import type {Metadata} from "next";
-import QuizBoard from "@/app/_components/quiz/QuizBoard";
-import {SAMPLE_HINT, SAMPLE_QUESTIONS, SAMPLE_REMAINING_QUESTION} from "@/app/_components/sampleData";
+import QuizPage from "@/app/_components/quiz/QuizPage";
 
 export const metadata: Metadata = {
 	title: "스무고개 시작! - OC Quiz",
@@ -8,6 +7,8 @@ export const metadata: Metadata = {
 	robots: "noindex",
 };
 
-export default function Page() {
-	return <QuizBoard remainingQuestion={SAMPLE_REMAINING_QUESTION} questions={SAMPLE_QUESTIONS} hint={SAMPLE_HINT} />;
+export default async function Page({params}: PageProps<"/share/[uuid]">) {
+	const {uuid} = await params;
+
+	return <QuizPage mode="code" id={uuid} />;
 }

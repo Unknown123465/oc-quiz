@@ -27,14 +27,42 @@
 		color: var(--muted);
 		font-size: 96px;
 		line-height: 0;
-		background-color: var(--card-dark-2);
+		background: linear-gradient(135deg, color-mix(in srgb, var(--char-color) 28%, var(--card-dark-1)), transparent), var(--card-dark-2);
 		border: 1px solid var(--card-dark-line);
 		border-radius: var(--radius-4);
 		box-shadow: var(--shadow-2);
 		overflow: hidden;
 
+		/* 프로젝트 OC의 프로필처럼 오른쪽 아래에 퍼스널 컬러 원을 둔다. */
+		&::before {
+			content: "";
+			width: 220px;
+			height: 220px;
+			position: absolute;
+			right: -40px;
+			bottom: -70px;
+			border: 1px solid color-mix(in srgb, var(--char-color) 70%, var(--card-dark-line));
+			border-radius: 50%;
+		}
+
 		& img {
 			object-fit: contain;
+		}
+	}
+
+	& .record {
+		max-width: 400px;
+		margin: 20px auto 0;
+		color: var(--muted);
+		font-size: 17px;
+		line-height: 1.6;
+		text-align: center;
+		text-wrap: pretty;
+		word-break: keep-all;
+
+		& strong {
+			color: var(--title-text);
+			font-weight: 700;
 		}
 	}
 
@@ -51,6 +79,19 @@
 			overflow-wrap: anywhere;
 		}
 	}
+
+	& .error_message {
+		width: 90vw;
+		max-width: 455px;
+		margin: 12px auto 0;
+		color: var(--error-text);
+		font-size: 13px;
+		font-weight: 600;
+		word-break: keep-all;
+		text-wrap: balance;
+		text-align: center;
+		overflow-wrap: anywhere;
+	}
 }
 
 @media (width >= 768px) {
@@ -64,9 +105,19 @@
 		width: calc(100% - 28px);
 		padding: 36px 0 60px;
 
-		& .image {
+		& .image, & .record {
 			max-width: 320px;
+		}
+
+		& .image {
 			margin-top: 24px;
+		}
+
+		& .record {
+			margin-top: 16px;
+			font-size: 16px;
+			text-wrap: balance;
+			white-space: pre-wrap;
 		}
 
 		& .buttons {

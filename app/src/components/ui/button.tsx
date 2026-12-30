@@ -1,6 +1,6 @@
 "use client";
 
-import type {AriaAttributes, CSSProperties, ReactNode} from "react";
+import type {AriaAttributes, CSSProperties, ReactNode, Ref} from "react";
 import styles from "./styles.module.css";
 import Link from "next/link";
 
@@ -12,11 +12,13 @@ interface ButtonProps {
 	style?: CSSProperties;
 	hoverAnimation?: boolean;
 	disabled?: boolean;
+	ref?: Ref<HTMLButtonElement>;
 }
 
-export function NormalButton({children, className, width, height, style, hoverAnimation = true, disabled}: ButtonProps) {
+export function NormalButton({children, className, width, height, style, hoverAnimation = true, disabled, ref}: ButtonProps) {
 	return (
 		<button
+			ref={ref}
 			type="button"
 			className={`${styles.button} ${styles.normal} ${hoverAnimation ? styles.hover_animation : ""} ${className}`}
 			disabled={disabled}
@@ -32,9 +34,10 @@ interface SubmitButtonProps extends ButtonProps {
 	styleType?: "simple" | "attention" | "danger";
 }
 
-export function SubmitButton({children, className, width, height, style, hoverAnimation = true, disabled, styleType = "attention"}: SubmitButtonProps) {
+export function SubmitButton({children, className, width, height, style, hoverAnimation = true, disabled, styleType = "attention", ref}: SubmitButtonProps) {
 	return (
 		<button
+			ref={ref}
 			type="submit"
 			className={`${styles.button} ${styles.submit} ${styleType === "simple" ? "" : styles[styleType]} ${hoverAnimation ? styles.normal_button : ""} ${className}`}
 			disabled={disabled}
@@ -59,9 +62,10 @@ interface ActionButtonProps extends ButtonProps {
    있어, form 안에 떠 있는 다이얼로그의 취소·적용 같은 동작에는 못 쓴다(제출
    타입을 쓰면 다이얼로그를 감싼 바깥 form까지 함께 제출돼 버린다). 색은
    NormalButton·SubmitButton과 같은 클래스를 그대로 가져와 맞춘다. */
-export function ActionButton({children, className, width, height, style, hoverAnimation = true, disabled, onClick, styleType = "normal", ariaHasPopup, ariaPressed}: ActionButtonProps) {
+export function ActionButton({children, className, width, height, style, hoverAnimation = true, disabled, onClick, styleType = "normal", ariaHasPopup, ariaPressed, ref}: ActionButtonProps) {
 	return (
 		<button
+			ref={ref}
 			type="button"
 			className={`${styles.button} ${styleType === "normal" ? styles.normal : `${styles.submit} ${styles[styleType]}`} ${hoverAnimation ? styles.hover_animation : ""} ${className ?? ""}`}
 			disabled={disabled}
@@ -84,11 +88,12 @@ interface LinkButtonProps {
 	height?: number | string;
 	style?: CSSProperties;
 	styleType?: "simple" | "attention" | "danger";
+	ref?: Ref<HTMLAnchorElement>;
 }
 
-export function LinkButton({children, href, className, width, height, style, styleType = "attention"}: LinkButtonProps) {
+export function LinkButton({children, href, className, width, height, style, styleType = "attention", ref}: LinkButtonProps) {
 	return (
-		<Link href={href} className={`${styles.anchor} ${styleType === "simple" ? "" : styles[styleType]} ${className}`} role="button" style={{width, height, ...style}}>
+		<Link ref={ref} href={href} className={`${styles.anchor} ${styleType === "simple" ? "" : styles[styleType]} ${className}`} role="button" style={{width, height, ...style}}>
 			{children}
 		</Link>
 	);

@@ -36,3 +36,27 @@ export const quizSettingForm = z.object({
 });
 
 export const CHARACTER_NOT_FOUND = "해당되는 캐릭터가 없어요. 코드에 오타가 있는지 확인해 주세요.";
+
+export const quizModeForm = z.enum(["random", "code"]);
+
+export const QUESTION_MAX_LENGTH = 30 as const;
+export const REPLY_MAX_LENGTH = 30 as const;
+export const ANSWER_MAX_LENGTH = 20 as const;
+
+const ALL_CHAR_MAX_LENGTH = 1000 as const;
+
+export const blankRegex: RegExp = /^[\u200b-\u200d\u2060\u115f-\u1160\u3164\uffa0\ufe0f\s]+|[\u200b-\u200d\u2060\u115f-\u1160\u3164\uffa0\s]+$/g;
+
+export const onlyBlankRegex: RegExp = /[\u200b-\u200d\u2060\u115f-\u1160\u3164\uffa0\ufe0f\s]/g;
+
+export const questionForm = z
+	.string("질문을 입력해 주세요.")
+	.max(ALL_CHAR_MAX_LENGTH, `질문은 ${QUESTION_MAX_LENGTH}자까지 입력할 수 있어요.`)
+	.transform((value) => value.replaceAll(blankRegex, ""))
+	.pipe(z.string("질문을 입력해 주세요.").min(1, "질문을 입력해 주세요.").max(QUESTION_MAX_LENGTH, `질문은 ${QUESTION_MAX_LENGTH}자까지 입력할 수 있어요.`));
+
+export const answerForm = z
+	.string("캐릭터 이름을 입력해 주세요.")
+	.max(ALL_CHAR_MAX_LENGTH, `캐릭터 이름은 ${ANSWER_MAX_LENGTH}자까지 입력할 수 있어요.`)
+	.transform((value) => value.replaceAll(blankRegex, ""))
+	.pipe(z.string("캐릭터 이름을 입력해 주세요.").min(1, "캐릭터 이름을 입력해 주세요.").max(ANSWER_MAX_LENGTH, `캐릭터 이름은 ${ANSWER_MAX_LENGTH}자까지 입력할 수 있어요.`));

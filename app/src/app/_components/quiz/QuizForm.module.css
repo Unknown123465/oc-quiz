@@ -2,6 +2,35 @@
 	display: grid;
 	gap: 14px;
 
+	& .message {
+		margin-top: -4px;
+		display: flex;
+		align-items: flex-start;
+		gap: 12px;
+		font-size: 13px;
+		line-height: 1.5;
+
+		& .error_message {
+			margin: 0;
+			flex: 1;
+			color: var(--error-text);
+			font-weight: 600;
+			word-break: keep-all;
+		}
+
+		& .count {
+			margin: 0;
+			color: var(--muted);
+			white-space: nowrap;
+			font-variant-numeric: tabular-nums;
+
+			&.over {
+				color: var(--error-text);
+				font-weight: 600;
+			}
+		}
+	}
+
 	& .buttons {
 		display: grid;
 		grid-template-columns: 1fr 1fr;

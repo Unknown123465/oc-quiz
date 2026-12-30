@@ -3,10 +3,11 @@
 import crypto from "crypto";
 import {redirect} from "next/navigation";
 import {v7 as uuidv7} from "uuid";
-import {createFakeNames} from "./createFakeNames";
-import {imageScanning, RETRY_MESSAGE} from "./imageScanning";
-import {PUBLIC_MODE_PUBLIC} from "./r2";
-import {CHARACTER_NOT_FOUND, quizSettingForm} from "./validator";
+import {createFakeNames} from "@/app/createFakeNames";
+import {imageScanning, RETRY_MESSAGE} from "@/app/imageScanning";
+import {loadQuizGame, saveGameCookie} from "@/app/quizGame";
+import {PUBLIC_MODE_PUBLIC} from "@/app/r2";
+import {CHARACTER_NOT_FOUND, quizSettingForm} from "@/app/validator";
 import db from "@/prisma/client";
 import {binToUuid, uuidToBin} from "@/prisma/uuid";
 
@@ -70,8 +71,9 @@ function shuffle(names: string[]): string[] {
 	return result;
 }
 
-/* 성공하면 퀴즈 페이지로 이동하므로 실패했을 때만 값을 돌려준다. */
-export async function startRandomSubmit(setting: unknown): Promise<StartRandomFailureResult> {
+/* 성공하면 퀴즈 페이지로 이동하므로 실패했을 때만 값을 돌려준다.
+   결과 화면에서 다른 캐릭터로 시도할 때는 방금 한 게임의 ID를 넘겨 같은 캐릭터가 다시 나오지 않게 한다. */
+export async function startRandomSubmit(setting: unknown, previousGameId?: string): Promise<StartRandomFailureResult> {
 	const check = quizSettingForm.safeParse(setting);
 
 	if (!check.success) {
@@ -87,6 +89,12 @@ export async function startRandomSubmit(setting: unknown): Promise<StartRandomFa
 	let isCreated: boolean = false;
 
 	try {
+		const previousGame = previousGameId === undefined ? null : await loadQuizGame("random", previousGameId);
+
+		if (previousGame !== null) {
+			pickedLinks.push(previousGame.charPublicLink);
+		}
+
 		while (!isCreated && pickedLinks.length < MAX_ATTEMPT) {
 			const character = await pickRandomCharacter(pickedLinks);
 
@@ -160,6 +168,8 @@ export async function startRandomSubmit(setting: unknown): Promise<StartRandomFa
 			message: NO_CHARACTER_MESSAGE,
 		};
 	}
+
+	await saveGameCookie(gameId, "random", gameId);
 
 	redirect(`/random/${gameId}`, "push");
 }
