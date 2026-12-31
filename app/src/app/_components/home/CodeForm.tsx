@@ -1,6 +1,6 @@
 "use client";
 
-import {useId} from "react";
+import {useId, useTransition} from "react";
 import {useForm, useFormContext} from "react-hook-form";
 import styles from "./CodeForm.module.css";
 import {SubmitButton} from "@/components/ui/button";
@@ -19,6 +19,7 @@ const REQUEST_FAILURE_MESSAGE = "코드를 확인하지 못했어요. 인터넷 
 
 export default function CodeForm() {
 	const errorId: string = useId();
+
 	const {
 		control,
 		formState: {isSubmitting, errors},
@@ -29,26 +30,30 @@ export default function CodeForm() {
 	});
 	const {getValues} = useFormContext<QuizSettingValues>();
 
+	const [isPending, startTransition] = useTransition();
+
 	const codeSubmit = async (data: CodeFormValues) => {
-		try {
-			const check = quizSettingForm.safeParse(getValues());
+		startTransition(async () => {
+			try {
+				const check = quizSettingForm.safeParse(getValues());
 
-			if (!check.success) {
-				throw new Error(check.error.issues[0].message, {cause: true});
+				if (!check.success) {
+					throw new Error(check.error.issues[0].message, {cause: true});
+				}
+
+				const result = await startCodeSubmit(data.characterCode, check.data);
+
+				if (!result.success) {
+					throw new Error(result.message, {cause: true});
+				}
+			} catch (err) {
+				unstable_rethrow(err);
+
+				setError("characterCode", {
+					message: err instanceof Error && err.cause ? err.message : REQUEST_FAILURE_MESSAGE,
+				});
 			}
-
-			const result = await startCodeSubmit(data.characterCode, check.data);
-
-			if (!result.success) {
-				throw new Error(result.message, {cause: true});
-			}
-		} catch (err) {
-			unstable_rethrow(err);
-
-			setError("characterCode", {
-				message: err instanceof Error && err.cause ? err.message : REQUEST_FAILURE_MESSAGE,
-			});
-		}
+		});
 	};
 
 	return (
@@ -65,7 +70,7 @@ export default function CodeForm() {
 				style={{flex: 1, minWidth: 0}}
 			/>
 
-			<SubmitButton styleType="simple" className={styles.submit_button} disabled={isSubmitting}>
+			<SubmitButton styleType="simple" className={styles.submit_button} disabled={isSubmitting || isPending}>
 				시작
 			</SubmitButton>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import {useId} from "react";
+import {useId, useTransition} from "react";
 import {unstable_rethrow} from "next/navigation";
 import {useForm, useWatch} from "react-hook-form";
 import styles from "./QuizForm.module.css";
@@ -26,6 +26,7 @@ export const REQUEST_FAILURE_MESSAGE = "정답을 보내지 못했어요. 인터
 export default function AnswerForm({mode, id, onBack}: AnswerFormProps) {
 	const errorId: string = useId();
 	const countId: string = useId();
+
 	const {
 		control,
 		formState: {isSubmitting, errors},
@@ -36,6 +37,8 @@ export default function AnswerForm({mode, id, onBack}: AnswerFormProps) {
 		mode: "onChange",
 		defaultValues: {answer: ""},
 	});
+
+	const [isPending, startTransition] = useTransition();
 
 	const answer: string = useWatch({control, name: "answer"});
 
@@ -50,28 +53,30 @@ export default function AnswerForm({mode, id, onBack}: AnswerFormProps) {
 	};
 
 	const onSubmit = async ({answer}: AnswerFormValues) => {
-		try {
-			const check = answerForm.safeParse(answer);
+		startTransition(async () => {
+			try {
+				const check = answerForm.safeParse(answer);
 
-			if (!check.success) {
-				throw new Error(check.error.issues[0].message, {cause: true});
+				if (!check.success) {
+					throw new Error(check.error.issues[0].message, {cause: true});
+				}
+
+				clearErrors("answer");
+
+				/* 정답을 확인하면 서버 액션이 결과 페이지로 이동시키므로, 결과가 돌아오는 것은 실패했을 때뿐이다. */
+				const result = await answerSubmit(mode, id, check.data);
+
+				if (!result.success) {
+					throw new Error(result.message, {cause: true});
+				}
+			} catch (err) {
+				unstable_rethrow(err);
+
+				setError("answer", {
+					message: err instanceof Error && err.cause ? err.message : REQUEST_FAILURE_MESSAGE,
+				});
 			}
-
-			clearErrors("answer");
-
-			/* 정답을 확인하면 서버 액션이 결과 페이지로 이동시키므로, 결과가 돌아오는 것은 실패했을 때뿐이다. */
-			const result = await answerSubmit(mode, id, check.data);
-
-			if (!result.success) {
-				throw new Error(result.message, {cause: true});
-			}
-		} catch (err) {
-			unstable_rethrow(err);
-
-			setError("answer", {
-				message: err instanceof Error && err.cause ? err.message : REQUEST_FAILURE_MESSAGE,
-			});
-		}
+		});
 	};
 
 	return (
@@ -100,11 +105,11 @@ export default function AnswerForm({mode, id, onBack}: AnswerFormProps) {
 			</div>
 
 			<div className={styles.buttons}>
-				<SubmitButton className={styles.button} disabled={isSubmitting}>
-					{isSubmitting ? "확인하고 있어요" : "확인"}
+				<SubmitButton className={styles.button} disabled={isSubmitting || isPending}>
+					{isSubmitting || isPending ? "확인하고 있어요" : "확인"}
 				</SubmitButton>
 
-				<ActionButton className={styles.button} disabled={isSubmitting} onClick={onBack}>
+				<ActionButton className={styles.button} disabled={isSubmitting || isPending} onClick={onBack}>
 					돌아가기
 				</ActionButton>
 			</div>
