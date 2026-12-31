@@ -76,6 +76,8 @@ model QuizGame {
   replies        Json?
   /// 참여자가 마지막으로 외친 이름(20자 이하). 아직 정답을 외치지 않았으면 null이다.
   lastAnswer     String? @db.VarChar(20)
+  /// 힌트(20자 이하). 랜덤은 보기에서 지운 오답, 캐릭터 코드는 일부를 가린 이름이다. 아직 요청하지 않았으면 null이고, 힌트를 줄 수 없는 이름이면 빈 문자열이다.
+  hint           String? @db.VarChar(20)
 
   character Character @relation(fields: [charPublicLink], references: [charPublicLink], onDelete: Cascade)
 
