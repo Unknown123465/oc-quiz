@@ -21,10 +21,10 @@ export default async function ResultPage({mode, id}: ResultPageProps) {
 		redirect("/", "replace");
 	}
 
-	const {status, lastAnswer, answerLimit, answerCount, questionLimit, questionCount, character} = game;
+	const {status, lastAnswer, answerLimit, answerCount, questionLimit, questionCount, hint, character} = game;
 
-	/* 힌트 기능이 아직 없어 사용한 게임도 없다. 기능을 만들면 저장된 값으로 바꾼다. */
-	const isHintUsed: boolean = false;
+	/* 힌트를 줄 수 없는 이름(빈 문자열)이면 얻은 것이 없으므로 사용하지 않은 것으로 본다. */
+	const isHintUsed: boolean = hint !== null && hint !== "";
 
 	/* 아직 정답을 외치지 않았으면 보여 줄 결과가 없다. */
 	if (lastAnswer === null) {
