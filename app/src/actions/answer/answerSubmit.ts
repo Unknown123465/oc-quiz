@@ -56,7 +56,8 @@ export async function answerSubmit(mode: QuizMode, id: string, answer: unknown):
 		game = await loadQuizGame(mode, id);
 
 		if (game?.status === "progress") {
-			if (game.mode === "random" && !toStringArray(game.candidates).includes(check.data)) {
+			/* 힌트로 지운 오답도 보기에 없는 이름으로 본다. */
+			if (game.mode === "random" && (check.data === game.hint || !toStringArray(game.candidates).includes(check.data))) {
 				return {
 					success: false,
 					message: "보기에 있는 이름을 골라 주세요.",
