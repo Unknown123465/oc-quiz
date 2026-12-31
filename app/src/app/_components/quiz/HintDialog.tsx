@@ -9,6 +9,18 @@ interface HintDialogProps {
 }
 
 export default function HintDialog({hint, open, onClose}: HintDialogProps) {
+	if (hint.type === "unavailable") {
+		return (
+			<QuizDialog title="힌트 사용 불가" open={open} isCompact onClose={onClose}>
+				<div className={styles.unavailable}>
+					<p>힌트를 쓰면 정답이 사실상 공개되는 이름이라 사용할 수 없어요.</p>
+
+					<p>힌트를 사용했다는 내용은 결과에 남지 않아요.</p>
+				</div>
+			</QuizDialog>
+		);
+	}
+
 	return (
 		<QuizDialog title="힌트" open={open} onClose={onClose}>
 			<div className={styles.hint}>
