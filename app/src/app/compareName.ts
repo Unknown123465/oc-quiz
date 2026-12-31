@@ -21,6 +21,7 @@ export function getNameParts(name: string): string[] {
 /* 글에 적힌 캐릭터 이름을 "이 캐릭터"로 바꾼다. "시 엘"처럼 띄어 쓰거나 대소문자가 다른 이름도 찾는다. */
 export function hideName(text: string, characterName: string): string {
 	/* 이름의 일부보다 전체 이름을 먼저 바꿔야 나머지 조각이 남지 않는다. */
+	/* 이모지는 한 글자여도 length가 2 이상으로 나올 수 있어, 배열로 바꿔 글자 수를 센다. */
 	const names: string[] = [normalizeName(characterName), ...getNameParts(characterName).map(normalizeName)].filter((name) => [...name].length >= 2);
 
 	return names.reduce((result, name) => {
@@ -55,6 +56,7 @@ export function getCloseType(characterName: string, answer: string): CloseType |
 	const correctName: string = normalizeName(characterName);
 	const answerName: string = normalizeName(answer);
 
+	/* 이모지는 한 글자여도 length가 2 이상으로 나올 수 있어, 배열로 바꿔 글자 수를 센다. */
 	if ([...correctName].length < 2) {
 		return null;
 	}

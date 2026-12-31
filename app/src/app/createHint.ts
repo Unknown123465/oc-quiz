@@ -12,6 +12,7 @@ function maskName(name: string): string {
 			return getChoseong(part);
 		}
 
+		/* 이모지는 한 글자여도 length가 2 이상으로 나올 수 있어, 배열로 바꿔 글자 단위로 나눈다. */
 		const letters: string[] = [...part];
 
 		/* 한 글자뿐이면 첫 글자를 보여 주는 순간 다 드러나므로 가린다. */
@@ -30,6 +31,7 @@ export function createNameHint(charName: string): string {
 	const name: string = charName.normalize("NFC");
 	const hint: string = maskName(name);
 
+	/* 이모지는 한 글자여도 length가 2 이상으로 나올 수 있어, 배열로 바꿔 글자 수를 센다. */
 	const isUseless: boolean = [...name].length === 1 || hint === name || hint.replaceAll(/[*\s]/g, "") === "";
 
 	return isUseless ? "" : hint;
