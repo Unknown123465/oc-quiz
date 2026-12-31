@@ -5,6 +5,7 @@ import {getCloseType} from "@/app/compareName";
 import {hasExtraChance, loadQuizGame} from "@/app/quizGame";
 import {getQuizPath, type QuizMode} from "@/constants";
 import {binToUuid} from "@/prisma/uuid";
+import {getCharImageURL} from "@/app/getCharImageURL";
 
 interface ResultPageProps {
 	mode: QuizMode;
@@ -31,6 +32,8 @@ export default async function ResultPage({mode, id}: ResultPageProps) {
 	}
 
 	if (status === "success") {
+		const charImageURL = await getCharImageURL(game.character);
+
 		return (
 			<CharacterResult
 				mode={mode}
@@ -43,6 +46,8 @@ export default async function ResultPage({mode, id}: ResultPageProps) {
 				characterName={character.charName}
 				characterColor={character.charColor}
 				profileUuid={binToUuid(game.charPublicLink)}
+				charImageURL={charImageURL}
+				charPublicMode={game.character.charPublicMode}
 			/>
 		);
 	}

@@ -6,7 +6,7 @@ import {josa} from "es-hangul";
 import styles from "./CharacterResult.module.css";
 import TryAnotherButton from "./TryAnotherButton";
 import {ActionButton, LinkButton} from "@/components/ui/button";
-import {getQuizPath, PROJECT_OC_URL, type QuizMode} from "@/constants";
+import {PROJECT_OC_URL, type QuizMode} from "@/constants";
 
 interface CharacterResultProps {
 	mode: QuizMode;
@@ -22,6 +22,8 @@ interface CharacterResultProps {
 	/** 캐릭터의 퍼스널 컬러. 이미지 뒤의 배경 장식에 쓴다. */
 	characterColor: string;
 	profileUuid: string;
+	charPublicMode: number;
+	charImageURL: string | null;
 }
 
 type PlayRecord = Pick<CharacterResultProps, "questionCount" | "answerCount" | "isHintUsed" | "isCorrect">;
@@ -64,23 +66,50 @@ function getPlayRecord({questionCount, answerCount, isHintUsed, isCorrect}: Play
 }
 
 /* 게임이 끝난 뒤에 정답 캐릭터를 보여 준다. */
-export default function CharacterResult({mode, id, questionLimit, questionCount, answerCount, isHintUsed, isCorrect, characterName, characterColor, profileUuid}: CharacterResultProps) {
-	const [isImageError, setIsImageError] = useState<boolean>(false);
+export default function CharacterResult({
+	mode,
+	id,
+	questionLimit,
+	questionCount,
+	answerCount,
+	isHintUsed,
+	isCorrect,
+	characterName,
+	characterColor,
+	profileUuid,
+	charPublicMode,
+	charImageURL,
+}: CharacterResultProps) {
+	const [imgStatus, setImgStatus] = useState<"optimize" | "original" | "error">(charPublicMode === 0 ? "optimize" : "original");
 
 	const [errorMessage, setErrorMessage] = useState<string>("");
 
 	const playRecord: PlayRecord = {questionCount, answerCount, isHintUsed, isCorrect};
+
+	let imgComponent;
+
+	if (imgStatus !== "error" && charImageURL !== null) {
+		imgComponent = (
+			<Image
+				src={charImageURL}
+				alt={`${characterName} 이미지`}
+				fill
+				sizes="(width < 768px) 320px, 400px"
+				unoptimized={imgStatus === "original"}
+				loading="eager"
+				onError={() => setImgStatus((prev) => (prev === "optimize" ? "original" : "error"))}
+			/>
+		);
+	} else {
+		imgComponent = <i className="bi bi-person" role="img" aria-label="이미지를 불러오지 못했어요"></i>;
+	}
 
 	return (
 		<main className={styles.main}>
 			<h1>{isCorrect ? `축하합니다! ${josa(characterName, "이/가")} 맞습니다!` : `정답은 ${josa(characterName, "이에요/예요")}`}</h1>
 
 			<div className={styles.image} style={{"--char-color": characterColor} as CSSProperties}>
-				{isImageError ? (
-					<i className="bi bi-person" role="img" aria-label="이미지를 불러오지 못했어요"></i>
-				) : (
-					<Image src={`${getQuizPath(mode, id)}/image`} alt={`${characterName} 이미지`} fill unoptimized onError={() => setIsImageError(true)} />
-				)}
+				{imgComponent}
 			</div>
 
 			<p className={styles.record}>
