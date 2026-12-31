@@ -5,11 +5,14 @@ import {loadQuizGame, type QuizGameData} from "@/app/quizGame";
 import type {QuizMode} from "@/constants";
 import db from "@/prisma/client";
 import {binToUuid} from "@/prisma/uuid";
+import {getCharImageURL} from "@/app/getCharImageURL";
 
 export interface AnswerCharacter {
 	characterName: string;
 	characterColor: string;
 	profileUuid: string;
+	charImageURL: string | null;
+	charPublicMode: number;
 }
 
 interface ShowAnswerSuccessResult {
@@ -43,12 +46,16 @@ export async function showAnswerSubmit(mode: QuizMode, id: string): Promise<Show
 				},
 			});
 
+			const charImageURL = await getCharImageURL(game.character);
+
 			return {
 				success: true,
 				result: {
 					characterName: game.character.charName,
 					characterColor: game.character.charColor,
 					profileUuid: binToUuid(game.charPublicLink),
+					charImageURL,
+					charPublicMode: game.character.charPublicMode,
 				},
 			};
 		}
