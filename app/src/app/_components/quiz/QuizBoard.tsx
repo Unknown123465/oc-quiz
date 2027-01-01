@@ -27,6 +27,7 @@ const HINT_CONFIRM_MESSAGE = {
 const HINT_BUTTON_TEXT = {
 	choseong: "사용한 힌트 보기",
 	partial: "사용한 힌트 보기",
+	mixed: "사용한 힌트 보기",
 	unavailable: "힌트 사용 불가",
 	removed: "힌트 사용 완료",
 } as const;

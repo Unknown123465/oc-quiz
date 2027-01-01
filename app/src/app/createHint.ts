@@ -63,6 +63,14 @@ export function getQuizHint(mode: QuizMode, hint: string | null): QuizHint | und
 		};
 	}
 
+	/* "린 Rin"(ㄹ R**)처럼 초성과 가리지 않은 다른 글자가 함께 보이는 힌트 */
+	if (/[ㄱ-ㅎ]/.test(hint) && /[^ㄱ-ㅎ*\s]/.test(hint)) {
+		return {
+			type: "mixed",
+			value: hint,
+		};
+	}
+
 	/* 한글이 아닌 글자가 있으면 반드시 하나 이상 가려진다. */
 	return {
 		type: hint.includes("*") ? "partial" : "choseong",

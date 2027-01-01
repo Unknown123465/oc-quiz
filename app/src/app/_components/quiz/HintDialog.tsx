@@ -3,6 +3,13 @@ import styles from "./HintDialog.module.css";
 import QuizDialog from "./QuizDialog";
 import type {QuizHint} from "./types";
 
+/* 힌트 모달에서 힌트 위에 보여 주는 문구 */
+const HINT_DESCRIPTION = {
+	choseong: "캐릭터의 초성은",
+	partial: "캐릭터 이름의 일부는",
+	mixed: "캐릭터의 초성과 일부는",
+} as const;
+
 interface HintDialogProps {
 	hint: QuizHint;
 	open: boolean;
@@ -10,6 +17,11 @@ interface HintDialogProps {
 }
 
 export default function HintDialog({hint, open, onClose}: HintDialogProps) {
+	/* 랜덤은 힌트 모달을 띄우지 않는다. */
+	if (hint.type === "removed") {
+		return null;
+	}
+
 	if (hint.type === "unavailable") {
 		return (
 			<QuizDialog title="힌트 사용 불가" open={open} isCompact onClose={onClose}>
@@ -29,7 +41,7 @@ export default function HintDialog({hint, open, onClose}: HintDialogProps) {
 	return (
 		<QuizDialog title="힌트" open={open} isCompact onClose={onClose}>
 			<div className={styles.hint}>
-				<p className={styles.description}>{hint.type === "choseong" ? "캐릭터의 초성은" : "캐릭터 이름의 일부는"} 바로..!</p>
+				<p className={styles.description}>{HINT_DESCRIPTION[hint.type]} 바로..!</p>
 
 				<p className={styles.value}>{hint.value}</p>
 
