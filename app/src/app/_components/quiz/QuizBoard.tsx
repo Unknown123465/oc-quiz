@@ -170,7 +170,7 @@ export default function QuizBoard({mode, id, questionLimit, remainingQuestion, r
 						질문 기록
 					</ActionButton>
 
-					<ActionButton ariaHasPopup="dialog" disabled={isPending || hint?.type === "removed"} onClick={showHint}>
+					<ActionButton ariaHasPopup="dialog" disabled={isPending || hint?.type === "removed" || hint?.type === "unavailable"} onClick={showHint}>
 						{hintButtonText}
 					</ActionButton>
 
