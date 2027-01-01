@@ -1,6 +1,7 @@
 import {redirect} from "next/navigation";
 import QuizBoard from "./QuizBoard";
 import type {QuestionRecord} from "./types";
+import {getQuizHint} from "@/app/createHint";
 import {hasExtraChance, loadQuizGame, toStringArray} from "@/app/quizGame";
 import {getQuizPath, type QuizMode} from "@/constants";
 
@@ -33,6 +34,9 @@ export default async function QuizPage({mode, id}: QuizPageProps) {
 	const remainingAnswer: number = hasExtraChance(game) ? 1 : game.answerLimit - game.answerCount;
 	const lowRemainingAnswer: boolean = Math.ceil(game.answerLimit / 4) >= remainingAnswer;
 
+	/* 랜덤에서 힌트를 썼으면 저장된 오답을 보기에서 뺀다. */
+	const candidates: string[] = toStringArray(game.candidates).filter((name) => name !== game.hint);
+
 	return (
 		<QuizBoard
 			mode={mode}
@@ -42,7 +46,8 @@ export default async function QuizPage({mode, id}: QuizPageProps) {
 			remainingAnswer={remainingAnswer}
 			lowRemainingAnswer={lowRemainingAnswer}
 			questions={questions}
-			candidates={mode === "random" ? toStringArray(game.candidates) : undefined}
+			savedHint={getQuizHint(mode, game.hint)}
+			candidates={mode === "random" ? candidates : undefined}
 		/>
 	);
 }
