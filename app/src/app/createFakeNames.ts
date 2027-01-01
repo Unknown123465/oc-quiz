@@ -3,6 +3,7 @@ import z from "zod";
 import {normalizeName} from "./compareName";
 import {BLOCKED_FINISH_REASONS} from "./imageScanning";
 import {AI_RESPONSE_TIMEOUT, FAKE_NAME_PROMPT, GOOGLE_AI_MODEL, SAFETY_SETTINGS} from "./prompt";
+import crypto from "crypto";
 
 const MAX_OUTPUT_TOKENS = 500 as const;
 
@@ -84,7 +85,7 @@ function createFakeJamoName(answerName: string): string {
 			/* 이름에 쓰인 자음이나 모음의 종류가 많아 남은 글자가 없으면 이미 쓴 글자도 고른다. */
 			const choices: string[] = unusedLetters.length > 0 ? unusedLetters : letters;
 
-			changedLetters.set(letter, choices[Math.floor(Math.random() * choices.length)]);
+			changedLetters.set(letter, choices[crypto.randomInt(choices.length)]);
 		}
 	}
 

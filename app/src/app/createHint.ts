@@ -2,6 +2,7 @@ import {getChoseong} from "es-hangul";
 import type {QuizHint} from "./_components/quiz/types";
 import {type QuizGameData, toStringArray} from "./quizGame";
 import type {QuizMode} from "@/constants";
+import crypto from "crypto";
 
 /* 한글은 초성만 남기고, 나머지 글자(영어, 일본어, 숫자, 한글 낱자 등)는 2글자와 1글자를 번갈아 가린다.
    "하루"는 "ㅎㄹ", "Alice"는 "A**c*", "린 Rin"은 "ㄹ R**"이 된다.
@@ -45,23 +46,26 @@ export function createHint({mode, candidates, character}: QuizGameData): string 
 
 	const wrongNames: string[] = toStringArray(candidates).filter((name) => name !== character.charName);
 
-	return wrongNames[Math.floor(Math.random() * wrongNames.length)];
+	return wrongNames[crypto.randomInt(wrongNames.length)];
 }
 
 /* 저장된 힌트를 화면에 보여 줄 형태로 바꾼다. 랜덤은 지운 오답이 무엇인지 화면에서 쓰지 않으므로 넘기지 않는다. */
 export function getQuizHint(mode: QuizMode, hint: string | null): QuizHint | undefined {
 	if (hint === null) {
 		return undefined;
-	}
-
-	if (mode === "random") {
-		return {type: "removed"};
-	}
-
-	if (hint === "") {
-		return {type: "unavailable"};
+	} else if (mode === "random") {
+		return {
+			type: "removed",
+		};
+	} else if (hint === "") {
+		return {
+			type: "unavailable",
+		};
 	}
 
 	/* 한글이 아닌 글자가 있으면 반드시 하나 이상 가려진다. */
-	return {type: hint.includes("*") ? "partial" : "choseong", value: hint};
+	return {
+		type: hint.includes("*") ? "partial" : "choseong",
+		value: hint,
+	};
 }
